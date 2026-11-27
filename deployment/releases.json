@@ -273,7 +273,7 @@
       ]
     },
     "mycount/constants/DMyCount.py": {
-      "digest": "3621f3eece0c131f9089b5a75f43927cfc36a434aed09fd3b09404c296d353cc",
+      "digest": "a3eed9c8385ddea8f56c126b0919e4d983ceb59a8f14c1b0c14c228e03cb558a",
       "targets": [
         "filesystem",
         "listener",
@@ -1559,6 +1559,14 @@
         "report-server"
       ],
       "version": "3.7.0"
+    },
+    {
+      "targets": [
+        "filesystem",
+        "listener",
+        "report-server"
+      ],
+      "version": "3.7.1"
     }
   ]
 }

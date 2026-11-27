@@ -4,10 +4,10 @@ from typing import Final
 
 
 class DMyCount:
-    VERSION: Final[str] = "3.7.0"
+    VERSION: Final[str] = "3.7.1"
     CMDB_SUBTYPE: Final[str] = "Web Analytics"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
-    CMDB_CODENAME: Final[str] = "Epson"
+    CMDB_CODENAME: Final[str] = "Vetch"
     CMDB_COMPONENTS = (("Marketing Screenshots", "pages/marketing"),)
     CMDB_DATABASES = (("MyCount", "mycount"),)
     CMDB_NETWORK: Final[tuple[tuple[str, str, int], ...]] = (
@@ -48,6 +48,7 @@ class DMyCount:
         "https://now.osoyalce.com",
         "https://p2pool.osoyalce.com",
         "https://r3el.osoyalce.com",
+        "https://simplesnake.osoyalce.com",
         "https://snakelab.osoyalce.com",
         "https://snakelabserver.osoyalce.com",
         "https://snakeweb.osoyalce.com",
