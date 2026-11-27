@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-11-27 @ 02:01
+
 ### Summary
 
 - Added `simplesnake` to the CORS whitelist.
