@@ -48,6 +48,7 @@ class DMyCount:
         "https://now.osoyalce.com",
         "https://p2pool.osoyalce.com",
         "https://r3el.osoyalce.com",
+        "https://simplesnake.osoyalce.com",
         "https://snakelab.osoyalce.com",
         "https://snakelabserver.osoyalce.com",
         "https://snakeweb.osoyalce.com",

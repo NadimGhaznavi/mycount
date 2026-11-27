@@ -9,6 +9,10 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+- Added `simplesnake` to the CORS whitelist.
+
 ## [3.7.0] - 2026-11-17 @ 00:33
 
 ### Summary
@@ -966,3 +970,5 @@ reference-data updates.
 - Use `index.md` as the sole documentation root, require every documentation page to be reachable from it, and simplify the README to a website pointer; record these conventions in the coding guidelines.
 - Document development ownership: the AI assistant handles implementation, tests, and documentation; the project owner owns architecture, all Git operations, and release scripts.
 - Extend `.gitignore` for Jekyll output, caches, and local Bundler dependencies.
+
+
