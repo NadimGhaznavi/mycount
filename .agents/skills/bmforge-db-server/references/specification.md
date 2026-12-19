@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.db-server"
-spec_version: "0.5.0"
+spec_version: "0.6.0"
 spec_status: "draft"
 translation_key: bmforge-component-db-server
 ---
@@ -19,11 +19,12 @@ Provide a minimal application-owned database service layer backed by MariaDB usi
 
 ## Approved runtime modules
 
-This is the **complete approved module inventory for the canonical, reusable `DbMgr.py`** in specification `0.5.0`.
+This is the **complete approved module inventory for the canonical, reusable `DbMgr.py`** in specification `0.6.0`.
 
 | Origin | Module | Purpose |
 | --- | --- | --- |
 | Python stdlib | `contextlib` | `contextmanager` for transaction commit and rollback |
+| Python stdlib | `ssl` | Verified TLS client with an explicit CA and TLS 1.3 minimum |
 | Third-party | `pymysql` | MariaDB connection, bound SQL, queries, and transactions |
 | Third-party submodule | `pymysql.cursors` | `DictCursor` for dictionary result rows (part of PyMySQL, not another package) |
 
@@ -59,6 +60,40 @@ An `activity/CollectVisit.py` class calls named `VisitorDb` operations and works
 
 **New project integration:** copy `DbMgr.py` unchanged, pass the resolved configuration, write only the required domain `*Db` interfaces and entities, and test the application transaction and health paths. Existing applications do not require an automatic migration merely because this draft specification has changed.
 
+## Cluster endpoint and transport
+
+Use **`db.lab.osoyalce.com:3306`** for the lab MariaDB cluster. Set the DNS
+name in application configuration and both provisioning manifests. Leave node
+selection, replication and failover to the cluster. Never substitute a node
+address or implement client-side failover. Use a dedicated disposable endpoint
+and its own CA for integration tests.
+
+Every MariaDB TCP client, including administration and provisioning, must
+require **TLS 1.3 or later**, validate the certificate chain and validity
+period against the configured CA, and verify the server identity against
+the requested host. A missing CA, failed validation, older protocol or
+server without TLS stops the operation. Never retry in plaintext, bypass
+identity checks or switch to a socket on failure.
+
+- Pin [PyMySQL 1.2.0](https://github.com/PyMySQL/PyMySQL/releases/tag/v1.2.0)
+  or a reviewed later release. An explicit TLS context requires server TLS
+  support in this driver. The default connection mode allows plaintext.
+- Resolve an absolute `ssl_ca` path outside `DbMgr`. Give the process read-only
+  access to the trusted PEM CA bundle. Keep the CA private key and operator
+  credentials outside the application. The canonical manager passes
+  [`ssl.create_default_context(cafile=ssl_ca)`](https://docs.python.org/3/library/ssl.html#ssl.create_default_context)
+  with `minimum_version = ssl.TLSVersion.TLSv1_3` to PyMySQL. Retain
+  certificate and hostname verification.
+- For an explicitly local deployment only, supply an absolute `unix_socket`
+  path instead of `ssl_ca`. This uses the local filesystem transport directly.
+  An empty socket path or both transport settings is invalid.
+- [Credentials]({{ site.baseurl }}{% link pages/component-credentials.md %})
+  owns one application password and a TLS-required MariaDB account per
+  authorized source. [Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %})
+  manages one owned schema and its grants for the same set of sources.
+  MariaDB `REQUIRE SSL` enforces encryption on the account. Clients enforce
+  the protocol floor and server identity.
+
 ## Character set and collation standard
 
 Use **`CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`** for application databases, tables and their ordinary character columns, and the same charset/collation for every application connection. Collation controls text comparison and sorting; it is separate from the storage engine or SQL column type. This pins the setting that previously differed between SnakeLab's `run_id` (`utf8mb4_unicode_ci`) and Ax3l's `process_id` (`utf8mb4_uca1400_ai_ci`), breaking cross-database text comparisons.
@@ -93,7 +128,7 @@ Upstream references: [MariaDB charset/collation settings](https://mariadb.com/do
 
 ## Required contract
 
-- The **unchanged canonical `DbMgr.py`** owns one MariaDB connection, created from resolved application configuration and closed deterministically. The application provides its DB host/port or socket, schema name, credentials and timeouts when constructing it. Never share one manager instance between worker threads.
+- The **unchanged canonical `DbMgr.py`** owns one MariaDB connection, created from resolved application configuration and closed deterministically. The application provides its DB host/port and either `ssl_ca` or `unix_socket`, schema name, credentials and timeouts when constructing it. Never share one manager instance between worker threads.
 - Resolve and validate external connection configuration in an application interface **before** constructing `DbMgr`; do not add configuration-file parsing or application-specific constants to the manager. No credentials in source, public documentation, status messages or HTTP output.
 - Use `utf8mb4` with `utf8mb4_unicode_ci` for schemas, tables, text columns and connections as specified above, dictionary results as needed, explicit connect/read/write timeouts, and strict SQL mode consistent with the reference implementation. Preserve the manager's UTC database session; local-time display belongs to the HTTP presentation contract.
 - Use the canonical methods: parameterised `execute`, `insert` (generated ID), `execute_many`, `query`, `transaction(read_only=False)`, `health` and `close`. All SQL and dynamic identifier allowlists live in the application's `*Db` interfaces, not the manager. Use driver-bound parameters for data values.
@@ -112,7 +147,9 @@ Upstream references: [MariaDB charset/collation settings](https://mariadb.com/do
 5. Invalid/missing configuration and a database outage yield explicit errors and do not leave a partially reported success.
 6. Application-internal DB health succeeds while the app can query through its own connection, fails on a simulated outage, and causes the application's aggregate `/health` to become unhealthy; no direct CMDB-to-MariaDB connection is used.
 7. Only the new application's schema and SQL are present; no BMForge/bmgeoip runtime imports. Verify CMDB declarations agree with deployment.
-8. Verify `<app>/interface/DbMgr.py` is an unchanged copy of `components/templates/db-server/interface/DbMgr.py`, with `BMFORGE_COMPONENT` version `0.5.0`. No application SQL, constants or domain names belong in the manager.
+8. Verify `<app>/interface/DbMgr.py` is an unchanged copy of `components/templates/db-server/interface/DbMgr.py`, with `BMFORGE_COMPONENT` version `0.6.0`. No application SQL, constants or domain names belong in the manager.
 9. Verify each `*Db` domain interface delegates SQL execution and transactions to its injected `DbMgr`, while activities and entities have no direct PyMySQL access.
 10. Verify the DB Server uses only approved modules and MariaDB; any infrastructure change must be approved by the user before updating this component specification.
 11. On a dedicated MariaDB test instance, inspect effective database/table/ordinary-text-column charset and collation plus connection variables: all must match `utf8mb4` / `utf8mb4_unicode_ci`; account explicitly for JSON's type-defined exception above. Create two disposable application schemas with the standard, insert matching text identifiers, and verify a cross-database join succeeds without query-level `COLLATE` or casts. An upgrade check must detect a mismatched existing column even when its database default already matches; do not silently convert it.
+12. Connect through the unchanged manager and check session `Ssl_version` and `Ssl_cipher` for TLS 1.3 and a negotiated cipher. Reject missing or untrusted CA, expired or wrong-host certificates, TLS 1.2-only and plaintext servers. Confirm no downgrade, retry or fallback. Reject an older driver before connecting.
+13. Exercise a separately configured local socket and reject ambiguous transport configuration. Verify application access from every declared source and rejection from an undeclared source. Repeat the TLS checks for DBA clients.
