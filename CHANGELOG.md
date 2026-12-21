@@ -17,6 +17,7 @@ report filters are unchanged.
 
 ### Changed
 
+- Add `https://bmuml.osoyalce.com` to the collector's CORS whitelist.
 - Refresh the BMForge manager, database, HTTP, RCA, and visualization skills
   from v0.28.0. Add containerization, installation, and credentials guidance
   and remove the security-events skill.

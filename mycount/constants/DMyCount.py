@@ -34,6 +34,7 @@ class DMyCount:
         "https://bmdynip.osoyalce.com",
         "https://bmforge.osoyalce.com",
         "https://bmgeoip.osoyalce.com",
+        "https://bmuml.osoyalce.com",
         "https://cmdb.osoyalce.com",
         "https://db4e.osoyalce.com",
         "https://devlog.osoyalce.com",
