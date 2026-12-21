@@ -9,6 +9,21 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [3.7.2] - 2026-12-20 @ 19:25
+
+### Summary
+
+Remove the collector's BMCyber journal events for incoming requests and
+malformed submissions. Page-view collection, bot detection, and IsoForest
+report filters are unchanged.
+
+### Changed
+
+- Add `https://bmuml.osoyalce.com` to the collector's CORS whitelist.
+- Refresh the BMForge manager, database, HTTP, RCA, and visualization skills
+  from v0.28.0. Add containerization, installation, and credentials guidance
+  and remove the security-events skill.
+
 ## [3.7.1] - 2026-11-27 @ 02:01
 
 ### Summary

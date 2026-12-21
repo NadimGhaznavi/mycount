@@ -246,7 +246,7 @@
       ]
     },
     "mycount/constants/DDeployment.py": {
-      "digest": "03769a3a600049f74946b14d59ffa9810eab6f8a83ba057e2b236b8760cd0d79",
+      "digest": "4c7801394a1a15b6b18c556bdfdfc456c1f78f19584460d2db0ac3d5de7ce504",
       "targets": [
         "filesystem"
       ]
@@ -273,7 +273,7 @@
       ]
     },
     "mycount/constants/DMyCount.py": {
-      "digest": "a3eed9c8385ddea8f56c126b0919e4d983ceb59a8f14c1b0c14c228e03cb558a",
+      "digest": "6a0c102046cea5663e36bd1e0dca7f6535a93c39459fc31cc04e13e7d5a867f4",
       "targets": [
         "filesystem",
         "listener",
@@ -291,12 +291,6 @@
       "digest": "7d6463d978b18bc9de174e3c767577857ae1f90844af15d1b7a3d8345039b660",
       "targets": [
         "filesystem",
-        "listener"
-      ]
-    },
-    "mycount/constants/DSecurityEvents.py": {
-      "digest": "f42975f2fb3e698847b2329dcc80cae50bfb2b6f70a3d19f3c537676e4a2ccd5",
-      "targets": [
         "listener"
       ]
     },
@@ -418,7 +412,7 @@
       ]
     },
     "mycount/interface/CollectorHttp.py": {
-      "digest": "32c2b72fe5dbf0ebdceb4cf1fab1f067a5971ac760e38efacc13f7df72b4564d",
+      "digest": "537cb40d9929360d3f91eda1fbb5f17e5cfc154a42f350c954f67c59b50b6d8c",
       "targets": [
         "listener"
       ]
@@ -568,12 +562,6 @@
         "listener"
       ]
     },
-    "mycount/interface/SecurityEvents.py": {
-      "digest": "d22fc66cd5c0ad83eea71806c9d8082b55463e2001a050746970778464ae9a0d",
-      "targets": [
-        "listener"
-      ]
-    },
     "mycount/interface/ServiceLogger.py": {
       "digest": "d81f56d3c7c52eab588e9508dd29d96c938e149a34c9a48b27778eabfac47d64",
       "targets": [
@@ -639,7 +627,7 @@
       ]
     },
     "mycount/server/MyCountServer.py": {
-      "digest": "98da4f13d005eb377e7080bdcf06898166bec79463771973f14e90876b2faa32",
+      "digest": "010067e030cf056ab231d088149b64c1fb552ed760ea9ed43261dd08a05bf067",
       "targets": [
         "listener"
       ]
@@ -1567,6 +1555,14 @@
         "report-server"
       ],
       "version": "3.7.1"
+    },
+    {
+      "targets": [
+        "filesystem",
+        "listener",
+        "report-server"
+      ],
+      "version": "3.7.2"
     }
   ]
 }
