@@ -1,20 +1,21 @@
-import logging
+from contextlib import redirect_stderr
+import io
 import unittest
 from unittest.mock import Mock, patch
 from uuid import UUID
 
+import pymysql
 from werkzeug.test import Client
 
 from mycount.constants.DCaddy import DCaddy
 from mycount.constants.DMyCount import DMyCount
-from mycount.constants.DSecurityEvents import DSecurityEvents
 from mycount.interface.GeoIpUnavailable import GeoIpUnavailable
 from mycount.interface.CollectorHttp import CollectorHttp
-from mycount.interface.SecurityEvents import SecurityEvents
 from mycount.interface.VisitPayload import VisitPayload
 from mycount.activity.BrowserMetadata import BrowserMetadata
 from mycount.activity.CollectVisit import CollectVisit
 from mycount.entity.GeoLocation import GeoLocation
+from mycount.server.MyCountServer import MyCountServer
 
 
 class CollectorClient(Client):
@@ -29,11 +30,48 @@ class CollectorClient(Client):
 class CollectorHttpTests(unittest.TestCase):
     def setUp(self):
         self.collector = Mock()
-        logger = logging.Logger('collector-test-security')
-        logger.addHandler(logging.NullHandler())
-        self.security_events = SecurityEvents(logger, DSecurityEvents.EVENTS)
-        self.client = CollectorClient(CollectorHttp(
-            self.collector, DMyCount.ORIGINS, self.security_events))
+        self.client = CollectorClient(CollectorHttp(self.collector, DMyCount.ORIGINS))
+
+    def test_accepted_and_rejected_posts_do_not_log_visitors(self):
+        output = io.StringIO()
+        origin = DMyCount.ORIGINS[0]
+        with redirect_stderr(output), patch.object(CollectVisit, 'record') as record:
+            client = CollectorClient(MyCountServer.load(object.__new__(MyCountServer)))
+            payload = {'event': 'page_view'}
+            response = client.post('/count', json=payload, headers={'Origin': origin})
+            self.assertEqual(response.status_code, 204)
+            record.assert_called_once_with(payload, '192.0.2.1', origin)
+            for body, content_type, status in (
+                ('{', 'application/json', 400),
+                ('x', 'text/plain', 415),
+                ('x' * (DMyCount.MAX_BODY_BYTES + 1), 'application/json', 413),
+            ):
+                with self.subTest(status=status):
+                    response = client.post('/count', data=body, content_type=content_type,
+                                           headers={'Origin': origin})
+                    self.assertEqual(response.status_code, status)
+                    self.assertEqual(response.headers['Access-Control-Allow-Origin'], origin)
+            record.assert_called_once()
+        self.assertEqual(output.getvalue(), '')
+
+    def test_proxy_must_supply_a_valid_address_before_collection(self):
+        for address in (None, 'bad', '192.0.2.1, 192.0.2.2'):
+            headers = {'Origin': DMyCount.ORIGINS[0]}
+            if address:
+                headers[DCaddy.VISITOR_HEADER] = address
+            with self.subTest(address=address):
+                response = self.client.post('/count', json={}, headers=headers,
+                                            environ_overrides={'REMOTE_ADDR': '127.0.0.1'})
+                self.assertEqual(response.status_code, 400)
+        self.collector.record.assert_not_called()
+
+    def test_database_failure_returns_503_with_cors(self):
+        self.collector.record.side_effect = pymysql.OperationalError(2003, 'private details')
+        with self.assertLogs(level='ERROR'):
+            response = self.client.post('/count', json={}, headers={'Origin': DMyCount.ORIGINS[0]})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.headers['Access-Control-Allow-Origin'], DMyCount.ORIGINS[0])
+        self.assertNotIn(b'private details', response.data)
 
     def test_count_preflight_and_post(self):
         response = self.client.options('/count', headers={
@@ -120,7 +158,7 @@ class CollectorHttpTests(unittest.TestCase):
 
     def test_extended_visit_keeps_city_and_referrer_through_collection(self):
         collector = CollectVisit(VisitPayload(), BrowserMetadata())
-        client = CollectorClient(CollectorHttp(collector, DMyCount.ORIGINS, self.security_events))
+        client = CollectorClient(CollectorHttp(collector, DMyCount.ORIGINS))
         origin = 'https://r3el.osoyalce.com'
         payload = {
             'schema_version': 1, 'event': 'page_view', 'site': 'r3el',
@@ -185,7 +223,6 @@ class CollectorHttpTests(unittest.TestCase):
         self.assertEqual(self.client.get('/get_count?site=r3el', headers={'Origin': 'https://bad.example'}).status_code, 403)
         self.assertEqual(self.client.post('/get_count?site=r3el', headers={'Origin': origin}).status_code, 405)
         factory.assert_not_called()
-        import pymysql
         factory.return_value.query.side_effect = pymysql.OperationalError(2003, 'private details')
         with self.assertLogs(level='ERROR'):
             response = self.client.get('/get_count?site=r3el', headers={'Origin': origin})

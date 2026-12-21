@@ -229,7 +229,9 @@ The attached skills are:
 | --- | --- |
 | `bmforge-rca` | Collect production evidence read-only from an authorized host, then reproduce, investigate, and test locally. |
 | `bmforge-http` | Apply request validation, lifecycle, health-check, and presentation practices to the existing HTTP interfaces. |
-| `bmforge-security-events` | Bind trusted client addresses at ingress and emit named events through the collector service's systemd journal; leave counting and enforcement to the consumer. |
+| `bmforge-containerization` | Prepare Podman release images for BMConHub and keep publishing separate from provisioning. |
+| `bmforge-installation` | Plan how the existing installer manages application resources across installs, upgrades, and removal. |
+| `bmforge-credentials` | Manage database credentials separately from image builds and application data. |
 | `bmforge-db-server` | Keep SQL in domain interfaces, use the existing shared manager, and verify transactions and resource ownership. |
 | `bmforge-visualization` | Build charts and maps within the existing display interface, safely passing application data to browser libraries. |
 

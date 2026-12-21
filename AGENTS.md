@@ -23,12 +23,19 @@ Read the relevant skill and only the references needed for the task:
   local investigation; remote access requires authorization for that host.
 - [HTTP](.agents/skills/bmforge-http/SKILL.md): request boundaries, server
   lifecycle, health checks, and accessible presentation.
-- [Security events](.agents/skills/bmforge-security-events/SKILL.md): trusted
-  request-scoped event publication through the existing systemd journal.
+- [Containerization](.agents/skills/bmforge-containerization/SKILL.md) covers
+  Podman image builds and publication to BMConHub.
+- [Installation](.agents/skills/bmforge-installation/SKILL.md) covers resource
+  ownership during installation, upgrade, and removal.
+- [Credentials](.agents/skills/bmforge-credentials/SKILL.md) covers provisioning
+  and delivery of application credentials outside the image.
 - [Database](.agents/skills/bmforge-db-server/SKILL.md): domain data access,
   transactions, and resource ownership.
 - [Visualization](.agents/skills/bmforge-visualization/SKILL.md): browser charts,
   maps, and safe presentation of data.
+
+Keep bot detection and traffic filtering focused on website analytics.
+The collector must not publish or store security events for BMCyber.
 
 Use the pinned [engineering contract](.agents/skills/bmforge-rca/references/engineering-contract.md)
 and [class responsibilities](.agents/skills/bmforge-rca/references/classification.md)

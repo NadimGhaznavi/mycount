@@ -5,25 +5,21 @@ import logging
 import re
 
 import pymysql
-from werkzeug.exceptions import BadRequest, HTTPException, RequestEntityTooLarge, UnsupportedMediaType
+from werkzeug.exceptions import HTTPException
 from werkzeug.wrappers import Request, Response
 
 from mycount.activity.CollectVisit import CollectVisit
 from mycount.activity.CountVisits import CountVisits
 from mycount.constants.DMyCount import DMyCount
-from mycount.constants.DSecurityEvents import DSecurityEvents
-from mycount.interface.SecurityEvents import SecurityEvents
 from mycount.interface.VisitPayload import InvalidVisit
 from mycount.interface.VisitorAddress import VisitorAddress
 from mycount.interface.GeoIpUnavailable import GeoIpUnavailable
 
 
 class CollectorHttp:
-    def __init__(self, collector: CollectVisit, origins: tuple[str, ...],
-                 security_events: SecurityEvents) -> None:
+    def __init__(self, collector: CollectVisit, origins: tuple[str, ...]) -> None:
         self._collector = collector
         self._origins = origins
-        self._security_events = security_events
 
     def __call__(self, environ, start_response):
         request = Request(environ)
@@ -64,27 +60,18 @@ class CollectorHttp:
     def _collect(self, request: Request) -> Response:
         try:
             address = VisitorAddress.resolve(request)
+            origin = request.headers.get("Origin")
+            if origin not in self._origins:
+                return Response(status=403)
+            self._collector.record(request.get_json(), address, origin)
         except InvalidVisit:
             return Response(status=400)
-        with self._security_events.trusted_source(address):
-            self._security_events.emit(DSecurityEvents.COLLECTION_REQUEST)
-            if request.headers.get("Origin") not in self._origins:
-                return Response(status=403)
-            try:
-                payload = request.get_json()
-                self._collector.record(payload, address, request.headers["Origin"])
-            except (BadRequest, RequestEntityTooLarge, UnsupportedMediaType) as error:
-                self._security_events.emit(DSecurityEvents.MALFORMED_PAYLOAD)
-                return Response(status=error.code)
-            except InvalidVisit:
-                self._security_events.emit(DSecurityEvents.MALFORMED_PAYLOAD)
-                return Response(status=400)
-            except GeoIpUnavailable:
-                logging.getLogger(__name__).exception("Geolocation unavailable.")
-                return Response(status=503)
-            except pymysql.OperationalError as error:
-                logging.getLogger(__name__).error("Database unavailable (code %s).", error.args[0])
-                return Response(status=503)
+        except GeoIpUnavailable:
+            logging.getLogger(__name__).exception("Geolocation unavailable.")
+            return Response(status=503)
+        except pymysql.OperationalError as error:
+            logging.getLogger(__name__).error("Database unavailable (code %s).", error.args[0])
+            return Response(status=503)
         return Response(status=204)
 
     def _count(self, request: Request) -> Response:
