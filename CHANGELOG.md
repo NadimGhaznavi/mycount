@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [3.7.2] - 2026-12-20 @ 19:25
+
 ### Summary
 
 Remove the collector's BMCyber journal events for incoming requests and
