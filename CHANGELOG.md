@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-25 @ 04:00
+
 ### Summary
 
 MyCount can collect and count synthetic visits on either lab worker using the
