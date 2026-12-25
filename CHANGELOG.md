@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-25 @ 04:29
+
 ### Summary
 
 One image now delivers the collector, private control service and
