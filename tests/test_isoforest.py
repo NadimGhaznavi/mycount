@@ -195,6 +195,7 @@ class IsoForestTests(unittest.TestCase):
             model.return_value.fit.side_effect = ValueError('model failed')
             with self.assertRaisesRegex(ValueError, 'model failed'):
                 RunIsoForest(schedule).run(scheduled=True)
+            factory.assert_called_once_with(analysis=True)
             store.return_value.fail_run.assert_called_once()
             store.return_value.publish.assert_not_called()
             self.assertFalse(schedule.requested())
