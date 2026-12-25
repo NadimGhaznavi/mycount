@@ -108,13 +108,13 @@ class DetectCrawlCampaigns:
 def main() -> None:
     """Preview a historical scan; --apply explicitly persists its classifications."""
     import argparse
-    from mycount.interface.DbMgr import DbMgr
+    from mycount.interface.Database import Database
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", required=True)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
-    db = DbMgr()
+    db = Database.open()
     try:
         visits = VisitDb(db)
         with db.transaction(read_only=True):

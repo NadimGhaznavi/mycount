@@ -5,6 +5,9 @@ description: Implement application-owned browser charts with Plotly.js, geograph
 
 # Display visualizations
 
+Apply [our Unified Process](references/usdp.md).
+Identify the [user’s goal](references/usdp/requirements.md#use-case) and the decision the display must support.
+
 Read `references/specification.md` and `references/engineering-contract.md`. Choose only the capability required by this application's UI:
 
 - **Charts:** Plotly.js **4.1.1**, following pinned MyCount examples in `references/source/mycount/`. This is browser-side JavaScript, **not** Python's `plotly` package.

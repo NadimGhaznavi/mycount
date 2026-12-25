@@ -13,34 +13,30 @@ settings_output=$(python3 -B - <<'PY'
 from mycount.constants.DMyCount import DMyCount
 from mycount.constants.DControl import DControl
 from mycount.constants.DRouterMappings import DRouterMappings
+from mycount.constants.DDbMgr import DDbMgr
 print(DMyCount.BASE_DIR)
-print(DMyCount.DATABASE_ENV)
+print(DDbMgr.DIRECTORY + "/resource_id")
 print(DMyCount.SERVICE_USER)
 print(DMyCount.SERVICE_UNIT)
 print(DControl.SERVICE_UNIT)
 print(DRouterMappings.SERVICE_UNIT)
-print(str(DRouterMappings.ENABLED).lower())
 PY
 )
 mapfile -t settings <<< "$settings_output"
 install_dir=${settings[0]}
-router_enabled=${settings[6]}
 [[ -d $install_dir && -f ${settings[1]} ]] || { printf 'Run install.sh first.\n' >&2; exit 1; }
 getent passwd "${settings[2]}" >/dev/null
 [[ $checkout != "$install_dir" ]] || { printf 'Run deployment from a separate checkout.\n' >&2; exit 1; }
-# Validate retained credentials before stopping a working deployment.
-python3 -B - <<'PY'
-from pathlib import Path
-from mycount.constants.DMyCount import DMyCount
-from mycount.interface.DatabaseEnvironment import DatabaseEnvironment
-from mycount.interface.Configuration import Configuration
+# Keep the host intact unless the full role schema is already available.
+runuser -u "${settings[2]}" -- python3 -B - <<'PY'
+from mycount.interface.Database import Database
+from mycount.interface.SchemaDb import SchemaDb
 
-path = Path(DMyCount.DATABASE_ENV)
-if path.is_symlink() or path.stat().st_uid != 0 or path.stat().st_mode & 0o777 != 0o600:
-    raise SystemExit('Credentials must be a root-owned regular file with mode 600.')
-values = DatabaseEnvironment.read(path)
-if values['DB_NAME'] != DMyCount.DATABASE_NAME or values['DB_USER'] != DMyCount.DATABASE_USER:
-    raise SystemExit('Credentials do not belong to MyCount; run install.sh first.')
+with Database.open() as db:
+    SchemaDb(db).verify()
+PY
+python3 -B - <<'PY'
+from mycount.interface.Configuration import Configuration
 Configuration.install()
 PY
 targets=(filesystem listener report-server)
@@ -81,7 +77,7 @@ fi
 
 stop_services() {
     if [[ $full_setup == true || " ${units[*]} " == *" ${settings[4]} "* ]]; then
-        # Stop the scheduled worker before replacing its code or changing schema.
+        # Stop the scheduled worker before replacing its code.
         python3 -B - <<'PY'
 from pathlib import Path
 import subprocess
@@ -121,26 +117,6 @@ if DDeployment.FILESYSTEM in targets:
 PYFILES
 }
 
-apply_schemas() {
-    printf 'Applying database schemas...\n'
-"$install_dir/.venv/bin/python" -B - <<'PY'
-import logging
-import os
-from pathlib import Path
-from mycount.activity.VisitorSchema import VisitorSchema
-from mycount.constants.DMyCount import DMyCount
-from mycount.interface.DatabaseEnvironment import DatabaseEnvironment
-from mycount.interface.DbMgr import DbMgr
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-os.environ.update(DatabaseEnvironment.read(Path(DMyCount.DATABASE_ENV)))
-db = DbMgr()
-try:
-    VisitorSchema(db).apply()
-finally:
-    db.close()
-PY
-}
-
 render_definitions() {
     if [[ $full_setup == true || " ${units[*]} " == *" ${settings[4]} "* ]]; then
         install -d -m 755 -o "${settings[2]}" -g "${settings[2]}" -- "$install_dir/pages/marketing"
@@ -173,7 +149,7 @@ if sys.argv[2] == 'true' or DControl.SERVICE_UNIT in names:
 for name in names:
     source = Path(sys.argv[1]) / 'systemd' / name
     unit = source.read_text().replace('@APP@', DMyCount.BASE_DIR)
-    unit = unit.replace('@DATABASE_ENV@', DMyCount.DATABASE_ENV).replace('@USER@', DMyCount.SERVICE_USER)
+    unit = unit.replace('@USER@', DMyCount.SERVICE_USER)
     target = Path('/etc/systemd/system', name)
     if not target.exists() or target.read_text() != unit:
         target.write_text(unit)
@@ -196,7 +172,7 @@ if sys.argv[2] == 'true' or DControl.SERVICE_UNIT in sys.argv[3:]:
             candidate.replace(cron)
         finally:
             candidate.unlink(missing_ok=True)
-    # systemd loads the protected database environment and runs the job as the
+    # systemd runs the job as the
     # service user. No credentials or UI-provided commands appear in cron.
     cron = Path(DIsoForest.CRON_FILE)
     text = ('SHELL=/bin/sh\nPATH=/usr/sbin:/usr/bin:/bin\n'
@@ -230,7 +206,7 @@ start_services() {
         systemd-analyze verify "/etc/systemd/system/mycount-isoforest.service"
     fi
     for unit in "${units[@]}"; do
-        if [[ $unit == "${settings[5]}" && $router_enabled == false ]]; then
+        if [[ $unit == "${settings[5]}" ]]; then
             systemctl disable --now "$unit"
         else
             systemctl enable --now "$unit"
@@ -250,7 +226,7 @@ from mycount.interface.Network import Network
 
 opener = build_opener(ProxyHandler({}))
 for use, expected, unit in (
-    ('backend', 204, DMyCount.SERVICE_UNIT),
+    ('backend', 200, DMyCount.SERVICE_UNIT),
     ('report', 200, DControl.SERVICE_UNIT),
 ):
     if unit not in sys.argv[1:]:
@@ -289,17 +265,10 @@ if [[ ${#targets[@]} -gt 0 ]]; then
         install_dependencies
     fi
     copy_selected_files
-    if [[ $full_setup == true ]]; then
-        apply_schemas
-    fi
     render_definitions
     if [[ ${#units[@]} -gt 0 ]]; then
         start_services
         check_health
-    fi
-    if [[ $full_setup == true ]]; then
-        printf 'Configuring Caddy and router forwarding...\n'
-        "$checkout/scripts/install-caddy.sh"
     fi
 else
     printf 'No deployment targets affected; recording the release only.\n'

@@ -8,7 +8,6 @@ import math
 import os
 from pathlib import Path
 import shutil
-import socket
 import subprocess
 import tempfile
 import time
@@ -25,6 +24,7 @@ from mycount.interface.ClientDetailsMigration import ClientDetailsMigration
 from mycount.interface.VisitorDetails import VisitorDetails
 from mycount.interface.DbMgr import DbMgr
 from mycount.interface.VisitDb import VisitDb
+from mycount.interface.SchemaDb import SchemaDb
 from mycount.interface.MarketingDb import MarketingDb
 from mycount.entity.MarketingPost import MarketingPost
 from mycount.entity.Visit import Visit
@@ -69,7 +69,7 @@ class DatabaseTests(unittest.TestCase):
         payload.resolve.return_value = (visit, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
                                        'AppleWebKit/537.36 (KHTML, like Gecko) '
                                        'Chrome/155.0.0.0 Safari/537.36')
-        with patch('mycount.activity.CollectVisit.DbMgr', return_value=self.db), \
+        with patch('mycount.activity.CollectVisit.Database.open', return_value=self.db), \
                 patch('mycount.activity.CollectVisit.GeoIp') as geo, \
                 patch.object(self.db, 'close') as close:
             geo.return_value.locate.return_value = GeoLocation()
@@ -123,14 +123,12 @@ class DatabaseTests(unittest.TestCase):
             "mariadb-install-db", "--no-defaults", f"--datadir={root / 'data'}",
             "--auth-root-authentication-method=normal", "--skip-test-db",
         ], check=True, capture_output=True, text=True, timeout=60)
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            port = listener.getsockname()[1]
+        cls.socket = str(root / "db.sock")
         command = [
             "mariadbd", "--no-defaults", f"--datadir={root / 'data'}",
             f"--socket={root / 'db.sock'}", f"--pid-file={root / 'db.pid'}",
-            f"--log-error={root / 'error.log'}", "--bind-address=127.0.0.1",
-            f"--port={port}", "--innodb-buffer-pool-size=32M", "--skip-log-bin",
+            f"--log-error={root / 'error.log'}", "--skip-networking",
+            "--innodb-buffer-pool-size=32M", "--skip-log-bin",
         ]
         if os.geteuid() == 0:
             command.append("--user=root")
@@ -139,7 +137,7 @@ class DatabaseTests(unittest.TestCase):
         deadline = time.monotonic() + 20
         while True:
             try:
-                admin = pymysql.connect(host="127.0.0.1", port=port, user="root", autocommit=True)
+                admin = pymysql.connect(unix_socket=cls.socket, user="root", autocommit=True)
                 break
             except pymysql.OperationalError:
                 if cls.server.poll() is not None or time.monotonic() >= deadline:
@@ -147,22 +145,26 @@ class DatabaseTests(unittest.TestCase):
                 time.sleep(0.1)
         try:
             with admin.cursor() as cursor:
-                cursor.execute("CREATE DATABASE mycount")
-                cursor.execute("CREATE USER 'mycount'@'127.0.0.1' IDENTIFIED BY 'test-only'")
-                cursor.execute("GRANT ALL ON mycount.* TO 'mycount'@'127.0.0.1'")
+                cursor.execute("CREATE DATABASE mycount CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+                cursor.execute("CREATE USER 'mycount'@'localhost' IDENTIFIED BY 'test-only'")
+                cursor.execute("GRANT ALL ON mycount.* TO 'mycount'@'localhost'")
         finally:
             admin.close()
-        environment = patch.dict(os.environ, {
-            "DB_HOST": "127.0.0.1", "DB_PORT": str(port), "DB_USER": "mycount",
-            "DB_PASSWORD": "test-only", "DB_NAME": "mycount",
-        })
-        environment.start()
-        cls.addClassCleanup(environment.stop)
-        cls.db = DbMgr()
+        cls.options = dict(host="localhost", port=3306, user="mycount", password="test-only",
+                           database="mycount", unix_socket=cls.socket)
+        cls.db = DbMgr(**cls.options)
         cls.addClassCleanup(cls.db.close)
         if cls.db.query("SHOW TABLES"):
             raise AssertionError("DbMgr must not initialize the schema")
+        try:
+            SchemaDb(cls.db).verify()
+        except pymysql.ProgrammingError as error:
+            if error.args[0] != 1146:
+                raise
+        else:
+            raise AssertionError("Missing role schema must block installation")
         VisitorSchema(cls.db).apply()
+        SchemaDb(cls.db).verify()
         if cls.db.query("SHOW TABLES LIKE 'geoip_ranges'"):
             raise AssertionError("MyCount must not create local GeoIP range tables")
 
@@ -241,7 +243,7 @@ class DatabaseTests(unittest.TestCase):
             languages=(row.primary_language,), client_details=row.client_details, is_bot=False))
             for row in inputs]
         with tempfile.TemporaryDirectory() as directory, \
-                patch('mycount.activity.RunIsoForest.DbMgr', return_value=self.db), \
+                patch('mycount.activity.RunIsoForest.Database.open', return_value=self.db), \
                 patch.object(self.db, 'close'):
             run_id = RunIsoForest(IsoForestSchedule(Path(directory))).run()
         store = IsoForestDb(self.db)
@@ -322,7 +324,7 @@ class DatabaseTests(unittest.TestCase):
     def test_isoforest_failed_worker_leaves_completed_results_and_records_failure(self):
         store, ids, result, previous = self.isoforest_fixture()
         with tempfile.TemporaryDirectory() as directory, \
-                patch('mycount.activity.RunIsoForest.DbMgr', return_value=self.db), \
+                patch('mycount.activity.RunIsoForest.Database.open', return_value=self.db), \
                 patch.object(self.db, 'close'), \
                 patch('mycount.interface.IsoForestModel.IsoForestModel') as model:
             model.return_value.fit.side_effect = ValueError('expected model failure')
@@ -334,7 +336,7 @@ class DatabaseTests(unittest.TestCase):
 
     def test_isoforest_empty_source_publishes_and_new_tables_use_pinned_collation(self):
         with tempfile.TemporaryDirectory() as directory, \
-                patch('mycount.activity.RunIsoForest.DbMgr', return_value=self.db), \
+                patch('mycount.activity.RunIsoForest.Database.open', return_value=self.db), \
                 patch.object(self.db, 'close'):
             run_id = RunIsoForest(IsoForestSchedule(Path(directory))).run()
         run = IsoForestDb(self.db).active_run()
@@ -1194,7 +1196,7 @@ class DatabaseTests(unittest.TestCase):
             view_id = self.view(page_id)
             for position, tag in ((2, "fr"), (1, "en-CA")):
                 self.db.execute("INSERT INTO page_view_languages VALUES (%s, %s, %s)", (view_id, position, tag))
-        reader = DbMgr()
+        reader = DbMgr(**self.options)
         try:
             self.assertEqual(reader.query("SELECT url FROM pages")[0]["url"], url)
             self.assertEqual(reader.query("SELECT language_tag FROM page_view_languages ORDER BY preference_order"),

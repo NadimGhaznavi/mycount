@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
-from mycount.interface.DbMgr import DbMgr
+from mycount.interface.Database import Database
 from mycount.interface.MarketingDb import MarketingDb
 from mycount.interface.MarketingScreenshots import MarketingScreenshots
 
@@ -23,7 +23,7 @@ class ReconcileMarketingScreenshots:
 
 
 if __name__ == "__main__":
-    db = DbMgr()
+    db = Database.open()
     try:
         removed = ReconcileMarketingScreenshots(MarketingDb(db), MarketingScreenshots()).run()
         print(f"Removed {removed} unreferenced screenshots older than one day.")

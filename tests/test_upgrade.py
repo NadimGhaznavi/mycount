@@ -43,7 +43,7 @@ elif [[ $input == *'upgrade_targets(previous'* ]]; then
     printf '%s\\n' "${TEST_FLAGS-filesystem
 listener
 report-server}"
-elif [[ $input == *'Credentials do not belong'* ]]; then
+elif [[ $input == *'Database.open()'* ]]; then
     echo credentials >> "$TEST_LOG"
     exit "${TEST_CREDENTIAL_FAILURE:-0}"
 else
@@ -66,6 +66,10 @@ fi
         shutil.copy2(python, self.app / '.venv/bin/python')
         for name in ('getent', 'systemctl', 'systemd-analyze', 'install', 'runuser'):
             self.executable(binaries / name, '#!/bin/bash\necho "' + name + ' $*" >> "$TEST_LOG"\n')
+        self.executable(binaries / 'runuser', """#!/bin/bash
+if [[ $* == *"python3 -B -" ]]; then exec python3 -B -; fi
+echo "runuser $*" >> "$TEST_LOG"
+""")
         self.executable(self.app / 'scripts/update-geoip.sh', '#!/bin/bash\necho geoip >> "$TEST_LOG"\n')
         self.executable(scripts / 'install-caddy.sh', '#!/bin/bash\necho caddy >> "$TEST_LOG"\nexit "${TEST_CADDY_FAILURE:-0}"\n')
         self.env = {**os.environ, 'PATH': str(binaries) + os.pathsep + os.environ['PATH'],
@@ -89,7 +93,8 @@ fi
         self.assertIn('systemctl disable --now mycount-router.service', commands)
         self.assertNotIn('systemctl enable --now mycount-router.service', commands)
         self.assertIn('systemctl enable --now mycount-control.service', commands)
-        self.assertIn('caddy', commands)
+        self.assertNotIn('caddy', commands)
+        self.assertNotIn('schema', commands)
         self.assertIn('Upgraded MyCount', result.stdout)
         self.assertIn(f'install -d -m 755 -o mycount -g mycount -- {self.app}/pages/marketing', commands)
         self.assertEqual(self.credentials.read_text(), 'retained credentials')
@@ -131,14 +136,14 @@ fi
         self.assertNotIn('caddy', commands)
         self.assertTrue(any(line.startswith('health ') and line.endswith('mycount-server.service mycount-router.service') for line in commands))
 
-    def test_enabled_router_is_started_during_upgrade(self):
+    def test_router_is_never_started_during_upgrade(self):
         self.env['TEST_FLAGS'] = 'listener'
         self.env['TEST_ROUTER_ENABLED'] = 'true'
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         commands = self.log.read_text().splitlines()
-        self.assertIn('systemctl enable --now mycount-router.service', commands)
-        self.assertNotIn('systemctl disable --now mycount-router.service', commands)
+        self.assertNotIn('systemctl enable --now mycount-router.service', commands)
+        self.assertIn('systemctl disable --now mycount-router.service', commands)
 
     def test_health_failure_does_not_publish_release_metadata(self):
         self.env['TEST_FLAGS'] = 'report-server'
@@ -180,7 +185,7 @@ fi
         self.assertNotIn('Upgraded MyCount', result.stdout)
 
     def test_deployment_failure_does_not_report_success(self):
-        self.env['TEST_CADDY_FAILURE'] = '1'
+        self.env['TEST_HEALTH_FAILURE'] = '1'
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('Upgraded MyCount', result.stdout)

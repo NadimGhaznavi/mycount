@@ -36,7 +36,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(len(options.day_ranges()), 732)
         self.assertEqual((ReportQuery.resolve({}).end - ReportQuery.resolve({}).start).days, 29)
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     @patch('mycount.activity.ReadReports.VisitDb')
     def test_all_history_defaults_use_first_local_visit_and_grow_through_today(self, visits, factory):
         first = datetime(2024, 1, 1, 2)
@@ -66,7 +66,7 @@ class ReportTests(unittest.TestCase):
                     self.assertEqual(days[0][0], '2023-12-31')
                     self.assertEqual(days[-1][0], today.date().isoformat())
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     @patch('mycount.activity.ReadReports.VisitDb')
     def test_all_history_empty_database_and_end_before_first_visit(self, visits, factory):
         for name in ('totals_by_site', 'totals_by_page', 'totals_by_location',
@@ -107,7 +107,7 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(ranges[0][1], start)
                 self.assertEqual(ranges[0][2] - ranges[0][1], timedelta(hours=hours))
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_metrics_snapshot_bounds_recent_rows_and_preserves_filters_in_links(self, factory):
         timestamp = datetime(2026, 3, 8, 12)
         rows = [dict(page_view_id=index, received_at=timestamp, country_code=None,
@@ -147,7 +147,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn('<option value="other">other</option>', html)
         self.assertNotIn('const timestamps', html)
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_marketing_uses_daily_totals_without_fetching_individual_visits(self, factory):
         factory.return_value.query.side_effect = [[], [], [dict(day='2026-03-08', page_views=0)],
                                                   [dict(first_visit_at=None)], [dict(site="example")]]
@@ -162,7 +162,7 @@ class ReportTests(unittest.TestCase):
         factory.return_value.transaction.assert_called_once_with(read_only=True)
         factory.return_value.close.assert_called_once()
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_report_query_failure_closes_connection_and_leaves_transaction(self, factory):
         error = pymysql.OperationalError(2013, 'offline')
         factory.return_value.query.side_effect = error

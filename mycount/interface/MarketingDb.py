@@ -2,6 +2,9 @@
 
 from datetime import datetime, timezone
 
+import pymysql
+
+from mycount.interface.DbCommitUncertain import DbCommitUncertain
 from mycount.entity.MarketingPost import MarketingPost
 from mycount.interface.DbMgr import DbMgr
 
@@ -11,13 +14,22 @@ class MarketingDb:
         self._db = db
 
     def record(self, post: MarketingPost) -> int:
-        with self._db.transaction():
-            return self._db.insert("""
-                INSERT INTO marketing_posts (posted_at, platform, url, notes, screenshot_path, submission_id)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)
-            """, (post.posted_at.astimezone(timezone.utc).replace(tzinfo=None),
-                  post.platform, post.url, post.notes, post.screenshot_path, post.submission_id))
+        # Once INSERT has returned, a lost COMMIT reply leaves the file ownership unknown.
+        inserted = False
+        try:
+            with self._db.transaction():
+                post_id = self._db.insert("""
+                    INSERT INTO marketing_posts (posted_at, platform, url, notes, screenshot_path, submission_id)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)
+                """, (post.posted_at.astimezone(timezone.utc).replace(tzinfo=None),
+                      post.platform, post.url, post.notes, post.screenshot_path, post.submission_id))
+                inserted = True
+        except (pymysql.OperationalError, pymysql.InterfaceError, OSError) as error:
+            if inserted:
+                raise DbCommitUncertain(2013, "Marketing commit outcome is unknown.") from error
+            raise
+        return post_id
 
     def submission(self, submission_id: str) -> int | None:
         rows = self._db.query("SELECT id FROM marketing_posts WHERE submission_id = %s", (submission_id,))

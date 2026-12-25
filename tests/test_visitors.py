@@ -96,7 +96,7 @@ class VisitorsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             VisitorsQuery.filters({'site': ['one', 'two']})
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_snapshot_bounds_rows_and_closes_connection_on_failure(self, factory):
         timestamp = datetime(2026, 10, 9)
         factory.return_value.query.side_effect = [
@@ -117,7 +117,7 @@ class VisitorsTests(unittest.TestCase):
         factory.return_value.close.assert_called_once()
         factory.return_value.transaction.return_value.__exit__.assert_called_once()
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_http_filters_validation_empty_and_database_error(self, factory):
         server = ThreadingHTTPServer(('127.0.0.1', 0), ControlHandler)
         thread = Thread(target=server.serve_forever, daemon=True)

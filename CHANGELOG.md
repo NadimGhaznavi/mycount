@@ -9,6 +9,26 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+MyCount can collect and count synthetic visits on either lab worker using the
+same verified Galera connection. The operator controls credentials, migration
+and ingress. Existing visitor data stays on Wintermute.
+
+### Added
+
+- Pin BMForge from v0.39.2, the BMOps v0.2.5 skill, BMUml 1.2.0 and the collector publication recipe. Record UC-01 and the dev request.
+- Supply the empty collector schema and a read-only preflight for the additional host roles. Return database status in JSON at /health.
+
+### Changed
+
+- Replace environment-based database access throughout MyCount with the canonical manager and TLS 1.3. Keep lost-commit screenshot protection in MarketingDb.
+- Remove automatic database setup, Caddy configuration and router activation from install and upgrade. Refresh dependency tracking and exercise the release prompt on a private terminal.
+
+### Fixed
+
+- Keep marketing choices in the alphabetical order required by the form test.
+
 ## [3.7.2] - 2026-12-20 @ 19:25
 
 ### Summary

@@ -16,15 +16,17 @@ The builder identifies the release and tests it. The registry stores the image. 
 
 ## Design
 
-Use the project recipe and publisher. Verify the digest and receipt before recording success. Provision resources separately from publication.
+Use `scripts/publish-container.sh` to publish the image. Verify the digest and receipt. The orchestrator upgrades the workload.
 
 **Pinned references only** — [`container_tool.py`](../../../.agents/skills/bmforge-containerization/assets/scripts/container_tool.py) · [`container.md`](../../../.agents/skills/bmforge-containerization/assets/docs/container.md)
 
-For MariaDB, match both manifests and grant access to one schema from each approved source.
+Keep resource requests separate from image publication.
 
 ## Acceptance
 
-Exercise publication with fixtures. Simulate recorder failure and confirm a repeat verifies the receipt without rebuilding. Check TLS, grants and revocation for every declared source before schema removal.
+Check a plain copy of a tagged package, asset and executable without a default ACL. The non-root user must import, read and execute them offline on a read-only root. Verify the workspace, locks and receipts remain private.
+
+Exercise publication with fixtures. Simulate recorder failure and confirm a repeat verifies the receipt without rebuilding. Verify that publication has no infrastructure side effects.
 
 **Evidence** — Not run. Link tests and record the revision and observed results.
 

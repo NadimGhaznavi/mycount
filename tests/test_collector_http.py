@@ -98,8 +98,24 @@ class CollectorHttpTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 404)
         self.collector.record.assert_not_called()
 
-    def test_health(self):
-        self.assertEqual(self.client.get('/health').status_code, 204)
+    @patch("mycount.interface.Database.Database.open")
+    def test_health(self, factory):
+        db = factory.return_value.__enter__.return_value
+        db.health.return_value = True
+        response = self.client.get('/health')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {"status": "ok", "components": {"http": "ok", "db-server": "ok"}})
+        db.health.assert_called_once()
+        factory.return_value.__exit__.assert_called_once()
+        for failure in (OSError("secret"), pymysql.OperationalError(2013, "secret")):
+            factory.side_effect = failure
+            with self.assertLogs(level="ERROR") as messages:
+                response = self.client.get('/health')
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json["components"]["db-server"], "error")
+            self.assertNotIn("secret", repr(messages.output))
+            self.assertNotIn(b"secret", response.data)
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
         self.collector.record.assert_not_called()
 
     def test_geolocation_failure_returns_503_with_cors(self):
@@ -111,7 +127,7 @@ class CollectorHttpTests(unittest.TestCase):
         self.assertNotIn(b'private service details', response.data)
 
     def test_failed_geolocation_does_not_open_the_visitor_database(self):
-        with patch('mycount.activity.CollectVisit.GeoIp') as geo, patch('mycount.activity.CollectVisit.DbMgr') as db:
+        with patch('mycount.activity.CollectVisit.GeoIp') as geo, patch('mycount.activity.CollectVisit.Database.open') as db:
             geo.return_value.locate.side_effect = GeoIpUnavailable('offline')
             origin = DMyCount.ORIGINS[0]
             with self.assertRaises(GeoIpUnavailable):
@@ -168,7 +184,7 @@ class CollectorHttpTests(unittest.TestCase):
             'client_details': {'timezone': 'America/Toronto'},
             'visitor_id': '3e8073e0-5f15-4f14-bccc-b4b5cb47e330',
         }
-        with patch('mycount.activity.CollectVisit.DbMgr') as database, \
+        with patch('mycount.activity.CollectVisit.Database.open') as database, \
                 patch('mycount.activity.CollectVisit.GeoIp') as geo, \
                 patch('mycount.activity.CollectVisit.VisitDb') as visits:
             geo.return_value.locate.return_value = GeoLocation(
@@ -203,7 +219,7 @@ class CollectorHttpTests(unittest.TestCase):
             self.assertEqual(response.status_code, 400)
             database.assert_called_once()
 
-    @patch('mycount.activity.CountVisits.DbMgr')
+    @patch('mycount.activity.CountVisits.Database.open')
     def test_read_only_site_counter(self, factory):
         factory.return_value.query.return_value = [{'visits': 42}]
         origin = DMyCount.ORIGINS[0]

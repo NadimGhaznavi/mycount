@@ -172,7 +172,7 @@ class IsoForestTests(unittest.TestCase):
                 self.assertEqual(self.request(schedule, path='/api/isoforest-run', method='POST',
                                               body=b'{}', headers=headers)[0], expected)
 
-    @patch('mycount.activity.RunIsoForest.DbMgr')
+    @patch('mycount.activity.RunIsoForest.Database.open')
     def test_disabled_and_busy_workers_do_not_open_database(self, factory):
         with TemporaryDirectory() as directory:
             schedule = IsoForestSchedule(Path(directory))
@@ -182,7 +182,7 @@ class IsoForestTests(unittest.TestCase):
                 self.assertIsNone(RunIsoForest(schedule).run())
             factory.assert_not_called()
 
-    @patch('mycount.activity.RunIsoForest.DbMgr')
+    @patch('mycount.activity.RunIsoForest.Database.open')
     @patch('mycount.activity.RunIsoForest.IsoForestDb')
     @patch('mycount.interface.IsoForestModel.IsoForestModel')
     def test_manual_queue_runs_when_schedule_disabled_and_failures_are_recorded(self, model, store, factory):

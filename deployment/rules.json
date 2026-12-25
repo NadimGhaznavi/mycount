@@ -1,5 +1,5 @@
 {
-  "exclude": [],
+  "exclude": ["scripts/publish-container.sh", "scripts/test-container.sh"],
   "extra": {
     "deployment/rules.json": [
       "deployment/DDeployment.py.in"
@@ -67,6 +67,7 @@
   ],
   "targets": {
     "filesystem": [
+      "mycount/activity/VisitorSchema.py",
       "mycount/activity/DeploymentImpact.py",
       "mycount/activity/ReleaseDeployment.py",
       "scripts/new-release.sh",

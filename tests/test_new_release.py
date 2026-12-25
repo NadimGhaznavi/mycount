@@ -1,6 +1,7 @@
 """Exercise releases using disposable repositories and a local bare remote."""
 
 import os
+import pty
 import json
 import re
 from pathlib import Path
@@ -67,7 +68,16 @@ class ReleaseTests(unittest.TestCase):
         return self.command("git", *args).stdout.strip()
 
     def release(self, *args):
-        return self.command("bash", "scripts/new-release.sh", *args, check=False)
+        # The release script requires confirmation on a terminal, even with a local bare remote.
+        self.assertEqual(self.git("remote", "get-url", "origin"), str(self.root / "remote.git"))
+        master, slave = pty.openpty()
+        try:
+            os.write(master, b"y\n")
+            return subprocess.run(["bash", "scripts/new-release.sh", *args], cwd=self.repo,
+                                  env=self.env, stdin=slave, capture_output=True, text=True, timeout=30)
+        finally:
+            os.close(slave)
+            os.close(master)
 
     def assert_rejected(self, args, error):
         before = self.git("show-ref")
@@ -91,7 +101,7 @@ class ReleaseTests(unittest.TestCase):
         metadata = json.loads((self.repo / DDeployment.RELEASE_MANIFEST).read_text())
         self.assertEqual(metadata['releases'][-1], {
             'version': '0.1.0',
-            'targets': sorted((DDeployment.LISTENER, DDeployment.REPORT_SERVER)),
+            'targets': sorted(DDeployment.TARGETS),  # The changed codename is consumed by all targets.
         })
         released = (self.repo / "CHANGELOG.md").read_text()
         self.assertIn("## [0.1.0] - ", released)
@@ -126,7 +136,7 @@ class ReleaseTests(unittest.TestCase):
             stream.write('    VERSION: Final[str] = "0.0.2"\n')
         self.git("add", ".")
         self.git("commit", "-m", "Duplicate version")
-        self.assert_rejected(("0.1.0", "Release"), "single valid MyCount version")
+        self.assert_rejected(("0.1.0", "Release"), "exactly one VERSION assignment")
 
     def test_help_uses_current_version_without_a_versioned_branch(self):
         self.git("switch", "-c", "feat/setup")

@@ -6,20 +6,20 @@ language_name: English
 translation_key: bmforge-installation-scripts
 ---
 
-Every project provides executable `scripts/install.sh`, `scripts/upgrade.sh`, and `scripts/uninstall.sh`. The Codex greenfield bootstrap already copies the existing templates plus `scripts/install.py` and `scripts/new-release.sh`; deployment is deliberately disabled (`DEPLOYMENT_READY = False`) until the app's installation contract is implemented. For manual projects, establish these entry points during setup.
+Every native distribution provides executable `scripts/install.sh`, `scripts/upgrade.sh`, and `scripts/uninstall.sh`. The Codex greenfield bootstrap already copies the existing templates plus `scripts/install.py` and `scripts/new-release.sh`; deployment is deliberately disabled (`DEPLOYMENT_READY = False`) until the app's installation contract is implemented. For manual projects, establish these entry points during setup.
 
 ## Define the Lifecycle
 
 | Script | Responsibility |
 | --- | --- |
-| `install.sh` | Validate prerequisites, provision required resources, deploy the application, configure owned services and schedules, and verify the result |
+| `install.sh` | Validate prerequisites, verify infrastructure prerequisites, deploy the application, configure owned services and schedules, and verify the result |
 | `upgrade.sh` | Update an existing installation while retaining configuration, credentials, and persistent data; apply required migrations and restart affected services |
-| `uninstall.sh` | Stop owned services and remove all owned resources, including configuration, persistent data, grants and databases. Keep credentials |
-| `uninstall.sh --decommission` | Also revoke owned credentials after project-name confirmation. Works after an earlier uninstall |
+| `uninstall.sh` | Stop owned services and remove all owned resources, including local configuration and private installation files. Preserve infrastructure data, grants, databases and credentials |
+| `uninstall.sh --decommission` | Also revoke owned non-database credentials after project-name confirmation. Works after an earlier uninstall |
 
 All three scripts support `--help` without privileges or changes. Validate arguments and prerequisites before modifying the host. Operations under `/opt/prod` require root. Run from a separate source checkout, regardless of the caller's working directory. Scripts report failures with a nonzero exit status and support a read-only `--check` including the complete removal inventory.
 
-Keep shared deployment mechanics in one helper instead of duplicating them across the entry points. Reuse provisioning only when it is safe during upgrades. Document prerequisites, retained state, and any project-specific behavior in the project's installation guide.
+Keep shared deployment mechanics in one helper instead of duplicating them across the entry points. Check existing infrastructure and delivery on upgrade. Document prerequisites, retained state, and any project-specific behavior in the project's installation guide.
 
 ## Mandatory installed identity and minimal library installs
 
@@ -44,7 +44,7 @@ When implementing the application, choose the topology from its actual requireme
 For a split client/server application, DevLog provides a [frozen source reference]({{ site.baseurl }}{% link pages/component-installation.md %}): `scripts/install.sh -server HOST` installs **only** the client; `scripts/install-server.sh` installs the server; and `upgrade.sh` reads `conf/installation.json` to preserve the role. Do not infer a server role from the presence of an HTTP or ZeroMQ component.
 
 - Client-only installation must validate `HOST` before changes and must not create systemd units/accounts, provision MariaDB, or install server-only packages. The remote server need not be online at installation time.
-- Server installation may require additional provisioning/health verification, but only when demanded by application requirements. Keep secrets out of client-only installations.
+- Server installation may require additional prerequisite and health checks, but only when demanded by application requirements. Keep secrets out of client-only installations.
 - An upgrade preserves the **installed role**, endpoint configuration, credentials and data. A failed activation does not advance the successful-version marker or report success.
 - Uninstall must exist for each selected installation role and erase owned state for that role while preserving credentials and unrelated resources. **DevLog's pinned source has no `uninstall.sh`**, so it is a partial reference, not the complete desired lifecycle.
 
@@ -62,7 +62,7 @@ Copy the [install]({{ '/templates/project/scripts/install.sh' | relative_url }})
 chmod +x scripts/install.sh scripts/upgrade.sh scripts/uninstall.sh scripts/credentials.sh
 ```
 
-The helper is a source-file deployment baseline. Replace its project name and package placeholders, define its managed file and directory lists, and implement any provisioning, service lifecycle, schema migration, and health checks the project needs. It starts with `DEPLOYMENT_READY = False` and refuses deployment until that work is ready. Stubbed steps must not report success.
+The helper is a source-file deployment baseline. Replace its project name and package placeholders, define its managed file and directory lists, and implement the infrastructure preflight, service lifecycle, migration verification and health checks the project needs. It starts with `DEPLOYMENT_READY = False` and refuses deployment until that work is ready. Stubbed steps must not report success.
 
 For a source-only toolkit, the baseline can be sufficient once its file lists are configured. [BMForge's installation]({{ site.baseurl }}{% link pages/installing-bmforge.md %}) is an example. Applications with running services or databases need their own additional work before enabling deployment.
 
@@ -73,8 +73,11 @@ A Python application with dependencies owns `<BASE_DIR>/.venv` under `/opt/prod/
 ```python
 REQUIREMENTS_FILE = "requirements.txt"
 SYSTEM_PYTHON = "/usr/bin/python3"
-RUNTIME_IMPORTS = ("myapp", "myapp.__main__", "myapp.client", "zmq")
+RUNTIME_IMPORTS = ("myapp", "myapp.__main__", "myapp.client", "bmuml", "zmq")
 ```
+
+New Python applications start with `bmuml==1.2.0` from PyPI. Keep the
+generated pin and runtime import when adding other dependencies.
 
 Adapt the module list to the application. Require system Python and venv/ensurepip support (on Debian, `python3-venv`), **not** globally installed application packages. Both `--check` and the real install/upgrade must preflight the host interpreter without making changes; the real operation copies requirements into production, creates or reuses `.venv`, installs pinned packages, runs `pip check` and imports via the deployed interpreter. It records `venv_owned` before creation and must not claim installation success until project-specific health probes pass.
 
@@ -94,11 +97,11 @@ Deploy to the literal `BASE_DIR` and install readable constants at the path spec
 
 Use explicit managed file lists or an ownership manifest. Keep persistent data and live configuration outside copied source trees. The baseline does not infer protected data paths from CMDB declarations; configure and test that separation explicitly. Refuse unexpected paths and symlinks, preserve unowned files, and remove only project-owned resources. Uninstall deletes the entire declared state trees. Store credentials separately.
 
-The baseline records ownership in `.installation-manifest.json` and the last successful version in `.deployment-version`. When uninstallation retains unowned files, it leaves an empty ownership record so subsequent installation or removal can recognize the directory. Constants are copied after other managed files; the successful-version marker advances only when the operation completes. Individual files are replaced atomically, but the whole deployment is not transactional. An interrupted operation can leave mixed application files; report the failure and inspect or retry from the source checkout.
+The baseline records ownership in `.installation-manifest.json` and the last successful version in `.deployment-version`. When uninstallation retains unowned files, it leaves an empty ownership record so subsequent installation or removal can recognize the directory. Copy the application constants with the rest of the payload so deployed imports can read them. Advance the successful-version marker only after verification succeeds. Individual files are replaced atomically, but the whole deployment is not transactional. An interrupted operation can leave mixed application files; report the failure and inspect or retry from the source checkout.
 
 ## Connect Releases and Verify
 
-Release publication and host deployment are separate processes. Run installation or upgrades from the intended release checkout. The release script checks that the three lifecycle entry points are executable, have valid shell syntax, and are committed; it does not run them or certify their project-specific behavior.
+Release publication and host deployment are separate processes. Run installation or upgrades from the intended release checkout. The release script checks that the selected distribution’s entry points are executable, have valid shell syntax, and are committed; it does not run them or certify their project-specific behavior.
 
 For installed running services, use their existing [application health check]({{ site.baseurl }}{% link pages/health-checks.md %}) when verifying startup or restart. A healthy process or listening port alone does not certify required application dependencies. Do not add a second probe service.
 

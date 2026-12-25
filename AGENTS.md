@@ -9,6 +9,18 @@ Apply these guidelines to new and modified code. Keep changes focused on the
 requested task; existing code that predates the guidelines is not a reason to
 expand the scope into an unrelated refactor.
 
+## Current deployment
+
+Start with the [project scenarios](docs/up/README.md) and the pinned
+[project](.agents/skills/bmforge-project/SKILL.md) and
+[Unified Process](.agents/skills/bmforge-up-docs/SKILL.md) skills.
+Use [BMOps](.agents/skills/bmops/SKILL.md) for IT requests, including the
+database. Verify its separate adoption receipt against the approved tag.
+Use the [checkpoint](.agents/skills/bmforge-checkpoint/SKILL.md) before
+release. Use the pinned constants and localization guidance for new
+domain identifiers and messages. Keep the production release available
+for rollback. Do not add local database or proxy fallback paths.
+
 ## BMForge guidance
 
 MyCount attaches selected, pinned BMForge skills under `.agents/skills/`.
@@ -46,7 +58,7 @@ the skill is installed.
 Before first using a pinned skill in a work session, verify its local integrity:
 
 ```sh
-python3 -B .agents/bmforge/verify.py
+python3 -B .agents/bmforge/manage.py verify --project .
 ```
 
 This check uses no Git commands or network access. The upstream manager invokes

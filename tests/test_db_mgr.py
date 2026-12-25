@@ -1,35 +1,46 @@
 """Database mechanics without a running MariaDB server."""
 
-import os
+from pathlib import Path
+import ssl
+import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pymysql
 
-from mycount.activity.VisitorSchema import VisitorSchema
 from mycount.interface.DbMgr import DbMgr
-from mycount.interface.DbCommitUncertain import DbCommitUncertain
+from mycount.interface.Database import Database
+from mycount.constants.DDbMgr import DDbMgr
 
 
 class DbMgrTests(unittest.TestCase):
     def setUp(self):
-        environment = patch.dict(os.environ, {
-            "DB_HOST": "localhost", "DB_USER": "mycount", "DB_PASSWORD": "test",
-            "DB_NAME": "mycount",
-        }, clear=True)
-        environment.start()
-        self.addCleanup(environment.stop)
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(DDbMgr, "DIRECTORY", str(self.root)))
+        (self.root / "resource_id").write_bytes(b"b" * 32)
+        (self.root / "value").write_bytes(b"a" * 64)
+        self.context = ssl.create_default_context()
+        self.create = self.enterContext(patch("ssl.create_default_context", return_value=self.context))
         connector = patch("mycount.interface.DbMgr.pymysql.connect")
         self.connect = connector.start()
         self.addCleanup(connector.stop)
         self.connection = self.connect.return_value
         self.cursor = self.connection.cursor.return_value.__enter__.return_value
-        self.db = DbMgr()
+        self.db = Database.open()
         self.addCleanup(self.db.close)
 
     def test_connection_has_no_schema_side_effects(self):
         options = self.connect.call_args.kwargs
-        self.assertEqual(options["port"], 3306)
+        self.assertEqual((options["host"], options["port"]), ("db.lab.osoyalce.com", 3306))
+        self.assertEqual(options["database"], "bmdevmycount")
+        self.assertEqual(options["user"], "app" + "b" * 32)
+        self.assertEqual(options["collation"], "utf8mb4_unicode_ci")
+        self.create.assert_called_once_with(cafile=str(self.root / "ca.pem"))
+        self.assertIs(options["ssl"], self.context)
+        self.assertTrue(self.context.check_hostname)
+        self.assertEqual(self.context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertEqual(self.context.minimum_version, ssl.TLSVersion.TLSv1_3)
+        self.assertFalse(options["ssl_disabled"])
         self.assertEqual(options["init_command"], "SET time_zone = '+00:00'")
         self.assertTrue(options["autocommit"])
         self.assertEqual(options["charset"], "utf8mb4")
@@ -58,15 +69,6 @@ class DbMgrTests(unittest.TestCase):
         self.connection.rollback.assert_called_once()
         self.assertEqual(self.connection.commit.call_count, 1)
 
-    def test_lost_commit_reply_is_uncertain_even_after_rollback(self):
-        error = pymysql.OperationalError(2013, "connection lost")
-        self.connection.commit.side_effect = error
-        with self.assertRaises(DbCommitUncertain) as raised:
-            with self.db.transaction():
-                pass
-        self.assertIs(raised.exception.__cause__, error)
-        self.connection.rollback.assert_called_once()
-
     def test_cancellation_rolls_back_and_cursor_errors_propagate(self):
         with self.assertRaises(KeyboardInterrupt):
             with self.db.transaction():
@@ -93,25 +95,34 @@ class DbMgrTests(unittest.TestCase):
             with self.db.transaction():
                 raise error
         self.assertIs(raised.exception, error)
-        self.assertIn("rollback also failed", error.__notes__[0])
+        self.assertIn("rollback also failed", error.__notes__[0].lower())
 
     def test_close_releases_connection(self):
         self.db.close()
         self.connection.close.assert_called_once()
 
-    def test_invalid_port_does_not_connect(self):
+    def test_missing_malformed_or_untrusted_delivery_cannot_fall_back(self):
         self.connect.reset_mock()
-        for value in ("0", "65536", "invalid"):
-            with self.subTest(port=value), patch.dict(os.environ, {"DB_PORT": value}):
-                with self.assertRaises(ValueError):
-                    DbMgr()
+        for name in ("resource_id", "value"):
+            path = self.root / name
+            original = path.read_bytes()
+            path.write_bytes(original + b"\n")
+            with self.assertRaises(ValueError):
+                Database.open()
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                Database.open()
+            path.write_bytes(original)
+        self.create.side_effect = ssl.SSLError("untrusted")
+        with self.assertRaises(ssl.SSLError):
+            Database.open()
         self.connect.assert_not_called()
 
-    def test_schema_failure_is_not_suppressed(self):
-        db = MagicMock(spec=DbMgr)
-        error = pymysql.OperationalError(1142, "permission denied")
-        db.execute.side_effect = error
-        with self.assertRaises(pymysql.OperationalError) as raised:
-            VisitorSchema(db).apply()
-        self.assertIs(raised.exception, error)
-        db.transaction.assert_not_called()
+    def test_canonical_manager_rejects_older_driver_and_matches_pin(self):
+        base = Path(__file__).resolve().parents[1]
+        self.assertEqual((base / "mycount/interface/DbMgr.py").read_bytes(),
+                         (base / ".agents/skills/bmforge-db-server/assets/DbMgr.py").read_bytes())
+        self.connect.reset_mock()
+        with patch.object(pymysql, "VERSION", (1, 1, 2)), self.assertRaises(ValueError):
+            Database.open()
+        self.connect.assert_not_called()
