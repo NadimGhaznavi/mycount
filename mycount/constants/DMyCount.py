@@ -11,7 +11,7 @@ class DMyCount:
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
     CMDB_CODENAME: Final[str] = "Guppy"
     CMDB_COMPONENTS = (("Marketing Screenshots", "pages/marketing"),)
-    CMDB_DATABASES = (("MyCount", DDbMgr.DATABASE),)
+    CMDB_DATABASES = (("MyCount", DDbMgr.PRODUCTION),)
     CMDB_NETWORK: Final[tuple[tuple[str, str, int], ...]] = (
         ("http", "0.0.0.0", 80),
         ("https", "0.0.0.0", 443),

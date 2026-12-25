@@ -1,0 +1,8 @@
+{
+  "application": "mycount",
+  "environment": "prod",
+  "database": {
+    "engine": "mariadb",
+    "name": "mycount"
+  }
+}

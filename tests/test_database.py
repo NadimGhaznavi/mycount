@@ -50,6 +50,29 @@ from mycount.activity.RunIsoForest import RunIsoForest
 @unittest.skipUnless(shutil.which("mariadb-install-db") and shutil.which("mariadbd"),
                      "MariaDB server binaries are required for isolated integration tests")
 class DatabaseTests(unittest.TestCase):
+    def test_operator_schema_on_private_socket(self):
+        ddl = (Path(__file__).resolve().parents[1] / "deployment/production.sql").read_text()
+        with pymysql.connect(unix_socket=self.socket, user="root", autocommit=True) as admin:
+            with admin.cursor() as cursor:
+                cursor.execute("CREATE DATABASE bmprodmycount CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+                for statement in ddl.strip().split(";"):
+                    if statement.strip():
+                        cursor.execute(statement)
+                cursor.execute("SELECT DATABASE()")
+                self.assertEqual(cursor.fetchone()[0], "bmprodmycount")
+                cursor.execute("SHOW TABLES")
+                self.assertEqual(len(cursor.fetchall()), 7)
+                cursor.execute("""SELECT TABLE_NAME, COLUMN_NAME, COLLATION_NAME FROM information_schema.COLUMNS
+                                  WHERE TABLE_SCHEMA=DATABASE() AND COLLATION_NAME <> 'utf8mb4_unicode_ci'""")
+                self.assertEqual(cursor.fetchall(), (("isoforest_runs", "manifest", "utf8mb4_bin"),))
+                cursor.execute("INSERT INTO pages(site,url) VALUES ('test','https://example.com/')")
+                cursor.execute("SELECT url_hash FROM pages")
+                self.assertEqual(cursor.fetchone()[0], sha256(b"https://example.com/").digest())
+                with self.assertRaises(pymysql.IntegrityError):
+                    cursor.execute("INSERT INTO pages(site,url) VALUES ('TEST','https://example.com/')")
+                with self.assertRaises(pymysql.IntegrityError):
+                    cursor.execute("INSERT INTO page_view_languages VALUES (1234,1,'en')")
+
     def test_collection_reclassifies_the_campaign_when_evidence_becomes_sufficient(self):
         visits = VisitDb(self.db)
         rows = campaign(site='collected')
