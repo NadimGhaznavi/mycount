@@ -1,0 +1,9 @@
+{
+  "application": "mycount",
+  "environment": "dev",
+  "database": {
+    "engine": "mariadb",
+    "name": "mycount"
+  },
+  "managed_https": "mycount-v1"
+}

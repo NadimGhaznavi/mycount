@@ -30,7 +30,7 @@ class VisitorMapTests(unittest.TestCase):
                  region_name=None, city_name=None, page_views=1),
         ]
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_map_reads_aggregates_in_snapshot_with_local_day_and_bot_filters(self, factory):
         first = datetime(2025, 1, 1)
         factory.return_value.query.side_effect = [[], [dict(first_visit_at=first)], self.locations, [dict(site="example"), dict(site="other")]]
@@ -74,7 +74,7 @@ class VisitorMapTests(unittest.TestCase):
         self.assertIn('No locations could be mapped', missing)
 
     @patch('mycount.activity.ReadReports.CityLocations')
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_report_resolves_missing_city_after_database_snapshot_closes(self, factory, cities):
         missing = {**self.locations[1], 'latitude': None, 'longitude': None}
         factory.return_value.query.side_effect = [[], [dict(first_visit_at=None)], [missing], []]
@@ -92,7 +92,7 @@ class VisitorMapTests(unittest.TestCase):
         self.assertIn('CityDB', body)
 
 
-    @patch('mycount.activity.ReadReports.DbMgr')
+    @patch('mycount.activity.ReadReports.Database.open')
     def test_http_filters_validation_and_database_failure(self, factory):
         for path in ('/', '/map'):
             with self.subTest(path=path):

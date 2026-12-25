@@ -128,7 +128,7 @@ class ControlServerTests(unittest.TestCase):
         self.assertIn('[3, 1]', body)
         self.assertEqual(body.count('src="https://cdn.plot.ly/'), 1)
 
-    @patch("mycount.activity.ReadReports.DbMgr")
+    @patch("mycount.activity.ReadReports.Database.open")
     def test_banner_health_and_missing_page(self, factory):
         factory.return_value.query.side_effect = [
             [],

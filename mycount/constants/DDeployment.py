@@ -28,6 +28,7 @@ class DDeployment:
             "mycount/activity/ReconcileMarketingScreenshots.py",
             "mycount/activity/RefreshCities.py",
             "mycount/activity/ReleaseDeployment.py",
+            "mycount/activity/VisitorSchema.py",
             "mycount/constants/DDeployment.py",
             "scripts/clear-upnpc-routes.sh",
             "scripts/install.sh",
@@ -121,7 +122,7 @@ class DDeployment:
             "mycount/activity/BrowserMetadata.py",
             "mycount/activity/DetectCrawlCampaigns.py",
             "mycount/activity/__init__.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/GeoIp.py",
             "mycount/interface/VisitDb.py",
             "mycount/interface/VisitPayload.py",
@@ -129,7 +130,7 @@ class DDeployment:
         "mycount/activity/CountVisits.py": (
             "mycount/__init__.py",
             "mycount/activity/__init__.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/VisitDb.py",
         ),
         "mycount/activity/DeploymentImpact.py": (
@@ -144,7 +145,7 @@ class DDeployment:
             "mycount/constants/DCrawlCampaigns.py",
             "mycount/entity/CampaignVisit.py",
             "mycount/entity/Visit.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/VisitDb.py",
         ),
         "mycount/activity/MaintainRouterMappings.py": (
@@ -163,7 +164,7 @@ class DDeployment:
         "mycount/activity/ReadIsoForest.py": (
             "mycount/__init__.py",
             "mycount/activity/__init__.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/IsoForestDb.py",
             "mycount/interface/VisitDb.py",
         ),
@@ -176,6 +177,7 @@ class DDeployment:
             "mycount/entity/Report.py",
             "mycount/entity/ReportOptions.py",
             "mycount/interface/CityLocations.py",
+            "mycount/interface/Database.py",
             "mycount/interface/DbMgr.py",
             "mycount/interface/IsoForestDb.py",
             "mycount/interface/MarketingDb.py",
@@ -184,7 +186,7 @@ class DDeployment:
         "mycount/activity/ReconcileMarketingScreenshots.py": (
             "mycount/__init__.py",
             "mycount/activity/__init__.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/MarketingDb.py",
             "mycount/interface/MarketingScreenshots.py",
         ),
@@ -209,7 +211,7 @@ class DDeployment:
             "mycount/__init__.py",
             "mycount/activity/BuildIsoForestFeatures.py",
             "mycount/activity/__init__.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/IsoForestDb.py",
             "mycount/interface/IsoForestModel.py",
             "mycount/interface/IsoForestSchedule.py",
@@ -285,6 +287,7 @@ class DDeployment:
         ),
         "mycount/constants/DMyCount.py": (
             "mycount/__init__.py",
+            "mycount/constants/DDbMgr.py",
             "mycount/constants/__init__.py",
         ),
         "mycount/constants/DReports.py": (
@@ -375,6 +378,7 @@ class DDeployment:
             "mycount/activity/CollectVisit.py",
             "mycount/activity/CountVisits.py",
             "mycount/constants/DMyCount.py",
+            "mycount/interface/Database.py",
             "mycount/interface/GeoIpUnavailable.py",
             "mycount/interface/VisitPayload.py",
             "mycount/interface/VisitorAddress.py",
@@ -391,8 +395,10 @@ class DDeployment:
             "mycount/interface/DbMgr.py",
             "mycount/interface/__init__.py",
         ),
-        "mycount/interface/DatabaseEnvironment.py": (
+        "mycount/interface/Database.py": (
             "mycount/__init__.py",
+            "mycount/constants/DDbMgr.py",
+            "mycount/interface/DbMgr.py",
             "mycount/interface/__init__.py",
         ),
         "mycount/interface/DbCommitUncertain.py": (
@@ -401,8 +407,6 @@ class DDeployment:
         ),
         "mycount/interface/DbMgr.py": (
             "mycount/__init__.py",
-            "mycount/constants/DDbMgr.py",
-            "mycount/interface/DbCommitUncertain.py",
             "mycount/interface/__init__.py",
         ),
         "mycount/interface/DeploymentConfiguration.py": (
@@ -460,6 +464,7 @@ class DDeployment:
         "mycount/interface/MarketingDb.py": (
             "mycount/__init__.py",
             "mycount/entity/MarketingPost.py",
+            "mycount/interface/DbCommitUncertain.py",
             "mycount/interface/DbMgr.py",
             "mycount/interface/__init__.py",
         ),
@@ -507,6 +512,11 @@ class DDeployment:
         "mycount/interface/RouterMappings.py": (
             "mycount/__init__.py",
             "mycount/constants/DRouterMappings.py",
+            "mycount/interface/__init__.py",
+        ),
+        "mycount/interface/SchemaDb.py": (
+            "mycount/__init__.py",
+            "mycount/interface/DbMgr.py",
             "mycount/interface/__init__.py",
         ),
         "mycount/interface/ServiceLogger.py": (
@@ -564,8 +574,8 @@ class DDeployment:
             "mycount/entity/ReportOptions.py",
             "mycount/interface/CityLocations.py",
             "mycount/interface/CitySchedule.py",
+            "mycount/interface/Database.py",
             "mycount/interface/DbCommitUncertain.py",
-            "mycount/interface/DbMgr.py",
             "mycount/interface/IsoForestSchedule.py",
             "mycount/interface/MarketingDb.py",
             "mycount/interface/MarketingForm.py",
@@ -703,9 +713,9 @@ class DDeployment:
         ),
         "scripts/install-services.sh": (
             "mycount/activity/ReleaseDeployment.py",
-            "mycount/activity/VisitorSchema.py",
             "mycount/constants/DCities.py",
             "mycount/constants/DControl.py",
+            "mycount/constants/DDbMgr.py",
             "mycount/constants/DDeployment.py",
             "mycount/constants/DGeoIp.py",
             "mycount/constants/DIsoForest.py",
@@ -713,19 +723,18 @@ class DDeployment:
             "mycount/constants/DRouterMappings.py",
             "mycount/interface/CitySchedule.py",
             "mycount/interface/Configuration.py",
-            "mycount/interface/DatabaseEnvironment.py",
-            "mycount/interface/DbMgr.py",
+            "mycount/interface/Database.py",
             "mycount/interface/DeploymentFiles.py",
             "mycount/interface/IsoForestSchedule.py",
             "mycount/interface/Network.py",
             "mycount/interface/ReleaseFiles.py",
+            "mycount/interface/SchemaDb.py",
             "requirements.txt",
             "scripts/install-caddy.sh",
         ),
         "scripts/install.sh": (
             "mycount/constants/DDbMgr.py",
             "mycount/constants/DMyCount.py",
-            "mycount/interface/DatabaseEnvironment.py",
             "scripts/install-services.sh",
         ),
         "scripts/new-release.sh": (

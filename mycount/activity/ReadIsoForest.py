@@ -1,13 +1,13 @@
 """Prepare the model-run history and inspection page using one database snapshot."""
 
-from mycount.interface.DbMgr import DbMgr
+from mycount.interface.Database import Database
 from mycount.interface.IsoForestDb import IsoForestDb
 from mycount.interface.VisitDb import VisitDb
 
 
 class ReadIsoForest:
     def read(self, run_id: int | None = None) -> dict[str, object]:
-        db = DbMgr()
+        db = Database.open()
         try:
             with db.transaction(read_only=True):
                 store = IsoForestDb(db)

@@ -61,10 +61,10 @@ class MarketingTests(unittest.TestCase):
         self.assertIn('"posted_at": "2026-10-03T18:05:00+00:00"', body)
         self.assertIn("Plotly.newPlot('marketing-traffic'", body)
 
-    @patch("mycount.server.ControlHandler.DbMgr")
+    @patch("mycount.server.ControlHandler.Database.open")
     def test_save_redirect_validation_and_database_failure(self, factory):
         factory.return_value.query.return_value = []
-        with patch("mycount.activity.ReadReports.DbMgr", factory), ThreadingHTTPServer(("127.0.0.1", 0), ControlHandler) as server:
+        with patch("mycount.activity.ReadReports.Database.open", factory), ThreadingHTTPServer(("127.0.0.1", 0), ControlHandler) as server:
             thread = Thread(target=server.serve_forever)
             thread.start()
             connection = HTTPConnection("127.0.0.1", server.server_port, timeout=5)

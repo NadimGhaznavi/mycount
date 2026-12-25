@@ -11,6 +11,7 @@ from werkzeug.wrappers import Request, Response
 from mycount.activity.CollectVisit import CollectVisit
 from mycount.activity.CountVisits import CountVisits
 from mycount.constants.DMyCount import DMyCount
+from mycount.interface.Database import Database
 from mycount.interface.VisitPayload import InvalidVisit
 from mycount.interface.VisitorAddress import VisitorAddress
 from mycount.interface.GeoIpUnavailable import GeoIpUnavailable
@@ -36,7 +37,9 @@ class CollectorHttp:
 
     def _respond(self, request: Request) -> Response:
         if request.path == DMyCount.HEALTH_PATH and request.method in ("GET", "HEAD"):
-            return Response(status=204)
+            state = "ok" if Database.health() else "error"
+            return Response(json.dumps({"status": state, "components": {"http": "ok", "db-server": state}}),
+                            status=200 if state == "ok" else 503, mimetype="application/json")
         if request.path == DMyCount.COUNT_PATH:
             return self._count(request)
         if request.path != DMyCount.COLLECTION_PATH:
@@ -69,8 +72,8 @@ class CollectorHttp:
         except GeoIpUnavailable:
             logging.getLogger(__name__).exception("Geolocation unavailable.")
             return Response(status=503)
-        except pymysql.OperationalError as error:
-            logging.getLogger(__name__).error("Database unavailable (code %s).", error.args[0])
+        except (pymysql.OperationalError, pymysql.InterfaceError, OSError, ValueError) as error:
+            logging.getLogger(__name__).error("Database unavailable (%s).", type(error).__name__)
             return Response(status=503)
         return Response(status=204)
 
@@ -86,7 +89,7 @@ class CollectorHttp:
         site = sites[0]
         try:
             visits = CountVisits().count(site)
-        except pymysql.OperationalError as error:
-            logging.getLogger(__name__).error("Counter database unavailable (code %s).", error.args[0])
+        except (pymysql.OperationalError, pymysql.InterfaceError, OSError, ValueError) as error:
+            logging.getLogger(__name__).error("Counter database unavailable (%s).", type(error).__name__)
             return Response(status=503)
         return Response(json.dumps({"site": site, "visits": visits}), mimetype="application/json")

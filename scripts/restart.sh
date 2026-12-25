@@ -2,7 +2,7 @@
 # Apply production network settings and restart MyCount services.
 set -euo pipefail
 if [[ ${1:-} == --help && $# == 1 ]]; then
-    printf 'Usage: sudo scripts/restart.sh\nApply conf/mycount.json, reload Caddy, and restart MyCount services.\n'
+    printf 'Usage: sudo scripts/restart.sh\nApply conf/mycount.json, and restart MyCount services.\n'
     exit 0
 fi
 [[ $# == 0 && $EUID == 0 ]] || { printf 'Run scripts/restart.sh as root, without arguments.\n' >&2; exit 1; }
@@ -22,12 +22,8 @@ from mycount.constants.DRouterMappings import DRouterMappings
 from mycount.interface.Configuration import Configuration
 
 Configuration.read(Path(DMyCount.BASE_DIR) / DMyCount.CONFIG_FILE, DMyCount.CMDB_NETWORK)
-subprocess.run(['bash', 'scripts/install-caddy.sh'], check=True)
 units = [DMyCount.SERVICE_UNIT, DControl.SERVICE_UNIT]
-if DRouterMappings.ENABLED:
-    units.append(DRouterMappings.SERVICE_UNIT)
-else:
-    subprocess.run(['systemctl', 'disable', '--now', DRouterMappings.SERVICE_UNIT], check=True)
+subprocess.run(['systemctl', 'disable', '--now', DRouterMappings.SERVICE_UNIT], check=True)
 subprocess.run(['systemctl', 'restart', *units], check=True)
 print('Applied production network configuration and restarted MyCount.')
 PY

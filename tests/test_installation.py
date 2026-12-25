@@ -54,7 +54,6 @@ class DeploymentTests(unittest.TestCase):
             (DCaddy, 'CONFIG', str(self.config)),
             (DCaddy, 'SITE_CONFIG', str(self.site)),
             (DMyCount, 'BASE_DIR', str(self.app)),
-            (DMyCount, 'DATABASE_ENV', str(self.credentials)),
             (DGeoIp, 'CRON_FILE', str(self.cron)),
             (DCities, 'CRON_FILE', str(self.city_cron)),
             (DIsoForest, 'CRON_FILE', str(self.isoforest_cron)),
@@ -205,15 +204,13 @@ class DeploymentTests(unittest.TestCase):
         self.assertIn(['caddy', 'reload', '--config', str(self.config), '--adapter', 'caddyfile'],
                       [call.args[0] for call in self.run.call_args_list])
 
-    def test_service_start_respects_router_setting(self):
+    def test_service_start_never_enables_port_mapping(self):
         for enabled in (False, True):
             with self.subTest(enabled=enabled), patch.object(DRouterMappings, 'ENABLED', enabled):
                 self.run.reset_mock()
                 with patch('sys.argv', ['services.sh', 'start']):
                     self.execute('services.sh')
                 units = [DMyCount.SERVICE_UNIT, 'mycount-control.service']
-                if enabled:
-                    units.append(DRouterMappings.SERVICE_UNIT)
                 self.assertEqual([call.args[0] for call in self.run.call_args_list],
                                  [['systemctl', 'start', unit] for unit in units])
 
@@ -230,16 +227,15 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(DRouterMappings, 'ENABLED', False):
             self.execute('restart.sh')
         self.assertEqual([call.args[0] for call in self.run.call_args_list], [
-            ['bash', 'scripts/install-caddy.sh'],
             ['systemctl', 'disable', '--now', DRouterMappings.SERVICE_UNIT],
             ['systemctl', 'restart', DMyCount.SERVICE_UNIT, 'mycount-control.service'],
         ])
 
-    def test_restart_includes_router_when_enabled(self):
+    def test_restart_cannot_restore_router_ownership(self):
         self.execute('restart.sh')
         self.assertEqual([call.args[0] for call in self.run.call_args_list], [
-            ['bash', 'scripts/install-caddy.sh'],
-            ['systemctl', 'restart', DMyCount.SERVICE_UNIT, 'mycount-control.service', DRouterMappings.SERVICE_UNIT],
+            ['systemctl', 'disable', '--now', DRouterMappings.SERVICE_UNIT],
+            ['systemctl', 'restart', DMyCount.SERVICE_UNIT, 'mycount-control.service'],
         ])
 
     def test_caddy_uses_production_file_overrides(self):
@@ -318,7 +314,8 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(self.isoforest_cron.stat().st_mode & 0o777, 0o644)
         worker = (self.unit_dir / DIsoForest.SERVICE_UNIT).read_text()
         self.assertIn('User=mycount', worker)
-        self.assertIn('EnvironmentFile=', worker)
+        self.assertNotIn('EnvironmentFile=', worker)
+        self.assertNotIn('mariadb.service', worker)
         self.assertEqual(self.credentials.read_text(), 'preserve credentials')
 
 
