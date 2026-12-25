@@ -22,7 +22,7 @@ class RunIsoForest:
             requested = self._schedule.requested()
             if scheduled and not requested and not self._schedule.read()["enabled"]:
                 return None
-            db = Database.open()
+            db = Database.open(analysis=True)
             try:
                 store = IsoForestDb(db)
                 started_at = datetime.now(timezone.utc).replace(tzinfo=None)

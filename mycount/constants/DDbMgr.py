@@ -11,4 +11,5 @@ class DDbMgr:
     PORT: Final[int] = 3306
     CONNECT_TIMEOUT: Final[int] = 3
     READ_TIMEOUT: Final[int] = 5
+    ANALYSIS_READ_TIMEOUT: Final[int] = 120
     WRITE_TIMEOUT: Final[int] = 5

@@ -47,6 +47,15 @@ class DbMgrTests(unittest.TestCase):
         self.assertEqual(options["charset"], "utf8mb4")
         self.connection.cursor.assert_not_called()
 
+    def test_only_analysis_waits_for_bulk_statement_responses(self):
+        self.assertEqual(self.connect.call_args.kwargs["read_timeout"], 5)
+        with Database.open(analysis=True):
+            options = self.connect.call_args.kwargs
+            self.assertEqual(options["read_timeout"], 120)
+            self.assertEqual((options["connect_timeout"], options["write_timeout"]), (3, 5))
+        with Database.open():
+            self.assertEqual(self.connect.call_args.kwargs["read_timeout"], 5)
+
     def test_parameters_remain_bound_and_results_are_materialized(self):
         value = "quote'; DROP TABLE pages; --"
         self.cursor.execute.return_value = 1

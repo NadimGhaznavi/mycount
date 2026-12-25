@@ -12,7 +12,7 @@ from mycount.interface.DbMgr import DbMgr
 
 class Database:
     @staticmethod
-    def open() -> DbMgr:
+    def open(*, analysis: bool = False) -> DbMgr:
         directory = Path(DDbMgr.DIRECTORY)
         catalog = (directory / "catalog").read_bytes().decode("ascii")
         if catalog not in (DDbMgr.DEVELOPMENT, DDbMgr.PRODUCTION):
@@ -24,7 +24,8 @@ class Database:
         return DbMgr(host=DDbMgr.HOST, port=DDbMgr.PORT, database=catalog,
                      user="app" + resource.decode("ascii"), password=password.decode("ascii"),
                      ssl_ca=str(directory / "ca.pem"), connect_timeout=DDbMgr.CONNECT_TIMEOUT,
-                     read_timeout=DDbMgr.READ_TIMEOUT, write_timeout=DDbMgr.WRITE_TIMEOUT)
+                     read_timeout=DDbMgr.ANALYSIS_READ_TIMEOUT if analysis else DDbMgr.READ_TIMEOUT,
+                     write_timeout=DDbMgr.WRITE_TIMEOUT)
 
     @staticmethod
     def health() -> bool:
