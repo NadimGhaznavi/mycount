@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-25 @ 05:05
+
 ### Summary
 
 MyCount now serves production from K3s and Galera. Hourly analysis

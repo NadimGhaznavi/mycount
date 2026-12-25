@@ -6,10 +6,10 @@ from mycount.constants.DDbMgr import DDbMgr
 
 
 class DMyCount:
-    VERSION: Final[str] = "4.1.0"
+    VERSION: Final[str] = "4.1.1"
     CMDB_SUBTYPE: Final[str] = "Web Analytics"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
-    CMDB_CODENAME: Final[str] = "Haddock"
+    CMDB_CODENAME: Final[str] = "Ide"
     CMDB_COMPONENTS = (("Marketing Screenshots", "pages/marketing"),)
     CMDB_DATABASES = (("MyCount", DDbMgr.PRODUCTION),)
     CMDB_NETWORK: Final[tuple[tuple[str, str, int], ...]] = (
