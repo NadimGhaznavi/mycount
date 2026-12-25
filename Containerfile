@@ -4,4 +4,6 @@ COPY deployment/requirements.txt ./
 RUN python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.txt
 COPY mycount/ ./mycount/
 USER 58321:58321
-ENTRYPOINT ["python", "-B", "-m", "mycount.server"]
+COPY deployment/check_image.py ./deployment/
+ENTRYPOINT ["python", "-B"]
+CMD ["-m", "mycount.server"]

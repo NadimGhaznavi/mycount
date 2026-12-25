@@ -3,5 +3,5 @@
   "repository": "mycount",
   "platform": "linux/amd64",
   "test": ["sh", "scripts/test-container.sh"],
-  "smoke": ["--check"]
+  "smoke": ["-m", "deployment.check_image"]
 }

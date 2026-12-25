@@ -1,6 +1,7 @@
 **
 !Containerfile
 !deployment/requirements.txt
+!deployment/check_image.py
 !mycount/__init__.py
 !mycount/activity/BrowserAutomation.py
 !mycount/activity/BrowserMetadata.py

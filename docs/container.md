@@ -43,4 +43,4 @@ See [UC-02](up/UC-02.md) for the per-role mounts and acceptance checks.
 Use a read-only filesystem, a writable memory volume at /tmp and Toronto
 time for schedules. Never bake credentials, configuration or application
 data into the image. Check the control templates and model imports with
-`--check` before delivery. Keep the control service off the public listener.
+`-m deployment.check_image` before delivery. Keep the control service off the public listener.

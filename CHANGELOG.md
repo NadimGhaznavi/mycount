@@ -22,7 +22,7 @@ scheduled jobs. Production has its own BMOps enrollment and schema.
 ### Changed
 
 - Require explicit catalog delivery for every role using the database. Reject missing or foreign catalogs before connecting.
-- Refresh deployment dependencies, image checks and the production handoff.
+- Separate all-role image checks from native listener dependencies. Update the production handoff.
 
 - Record the v4.0.0 image, HTTPS checks, trusted visitor evidence and worker recovery in UC-01.
 
