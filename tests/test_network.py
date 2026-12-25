@@ -56,7 +56,7 @@ class NetworkTests(unittest.TestCase):
             with self.subTest(interface=report_interface), patch.object(DMyCount, 'CMDB_NETWORK', inventory):
                 with patch('urllib.request.build_opener') as build:
                     opener = build.return_value
-                    opener.open.return_value.__enter__.side_effect = [Mock(status=204), Mock(status=200)]
+                    opener.open.return_value.__enter__.side_effect = [Mock(status=200), Mock(status=200)]
                     with patch('sys.argv', ['installer', DMyCount.SERVICE_UNIT, DControl.SERVICE_UNIT]):
                         with redirect_stdout(io.StringIO()):
                             exec(compile(source, 'install-services.sh', 'exec'), {})

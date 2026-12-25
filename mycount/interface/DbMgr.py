@@ -1,85 +1,86 @@
-"""MariaDB connection, query, and transaction mechanics."""
+"""Application-independent MariaDB connection, SQL, and transaction mechanics."""
 
-from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-import os
-from typing import Any
+import ssl
 
 import pymysql
 from pymysql.cursors import DictCursor
 
-from mycount.constants.DDbMgr import DDbMgr
-from mycount.interface.DbCommitUncertain import DbCommitUncertain
+
+BMFORGE_COMPONENT = {"id": "bmforge.db-server", "spec_version": "0.7.0"}
 
 
 class DbMgr:
-    """Own one connection; do not share an instance between worker threads."""
+    """Own one connection in the worker that opens it; never share across threads."""
 
-    def __init__(self) -> None:
-        try:
-            port = int(os.environ.get("DB_PORT", DDbMgr.PORT))
-        except ValueError as error:
-            raise ValueError("DB_PORT must be an integer between 1 and 65535.") from error
-        if not 1 <= port <= 65535:
-            raise ValueError("DB_PORT must be between 1 and 65535.")
+    def __init__(self, *, host, port, user, password, database, unix_socket=None, ssl_ca=None,
+                 connect_timeout=10, read_timeout=30, write_timeout=30):
+        # Earlier drivers could continue authentication when TLS was unavailable.
+        if pymysql.VERSION[:3] < (1, 2, 0):
+            raise ValueError("DbMgr requires PyMySQL 1.2.0 or later")
+        context = None
+        if unix_socket is None:
+            if not ssl_ca:
+                raise ValueError("MariaDB TCP connections require ssl_ca")
+            context = ssl.create_default_context(cafile=ssl_ca)
+            context.minimum_version = ssl.TLSVersion.TLSv1_3
+        elif not unix_socket or ssl_ca is not None:
+            raise ValueError("Specify a local unix_socket or a TCP ssl_ca")
         self._connection = pymysql.connect(
-            host=os.environ["DB_HOST"],
-            port=port,
-            user=os.environ["DB_USER"],
-            password=os.environ["DB_PASSWORD"],
-            database=os.environ["DB_NAME"],
+            host=host, port=port, user=user, password=password, database=database,
+            unix_socket=unix_socket, ssl=context, ssl_disabled=unix_socket is not None,
             charset="utf8mb4",
-            cursorclass=DictCursor,
-            autocommit=True,
-            connect_timeout=DDbMgr.CONNECT_TIMEOUT,
-            read_timeout=DDbMgr.READ_TIMEOUT,
-            write_timeout=DDbMgr.WRITE_TIMEOUT,
+            collation="utf8mb4_unicode_ci", cursorclass=DictCursor,
+            autocommit=True, connect_timeout=connect_timeout,
+            read_timeout=read_timeout, write_timeout=write_timeout,
+            sql_mode="STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION",
             init_command="SET time_zone = '+00:00'",
         )
 
-    def execute(self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()) -> int:
-        """Execute bound SQL and return the affected row count."""
+    def execute(self, sql, params=()):
         with self._connection.cursor() as cursor:
             return cursor.execute(sql, params)
 
-    def insert(self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()) -> int:
-        """Insert a record and return its generated ID."""
+    def insert(self, sql, params=()):
         with self._connection.cursor() as cursor:
             cursor.execute(sql, params)
             return cursor.lastrowid
 
-    def execute_many(self, sql: str, rows: Sequence[Sequence[Any]]) -> int:
-        """Execute a batch with bound parameters and return the affected count."""
+    def execute_many(self, sql, rows):
         with self._connection.cursor() as cursor:
             return cursor.executemany(sql, rows)
 
-    def query(self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()) -> list[dict[str, Any]]:
-        """Return materialized rows; cursors never escape this interface."""
+    def query(self, sql, params=()):
         with self._connection.cursor() as cursor:
             cursor.execute(sql, params)
             return list(cursor.fetchall())
 
     @contextmanager
-    def transaction(self, *, read_only: bool = False) -> Iterator[None]:
-        """Commit on success, roll back on failure. Do not nest or execute DDL."""
+    def transaction(self, *, read_only=False):
+        """Commit related statements on success, roll back on error; no nesting/DDL."""
         if read_only:
             self.execute("START TRANSACTION READ ONLY")
         else:
             self._connection.begin()
         try:
             yield
-            try:
-                self._connection.commit()
-            except (pymysql.OperationalError, pymysql.InterfaceError, OSError) as error:
-                if not read_only:
-                    raise DbCommitUncertain(2013, "Transaction commit outcome is unknown.") from error
-                raise
+            self._connection.commit()
         except BaseException as error:
             try:
                 self._connection.rollback()
             except BaseException:
-                error.add_note("Database rollback also failed; discard this connection.")
+                error.add_note("Rollback also failed; discard this connection.")
             raise
 
-    def close(self) -> None:
+    def health(self):
+        """Probe through this application's connection, not a CMDB connection."""
+        return self.query("SELECT 1 AS ok")[0]["ok"] == 1
+
+    def close(self):
         self._connection.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()

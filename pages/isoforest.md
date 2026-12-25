@@ -55,7 +55,7 @@ against the same installation.
 
 Installation supplies a root-owned `/etc/cron.d/mycount-isoforest` entry that
 starts `mycount-isoforest.service` each minute. This short-lived systemd job
-loads the existing protected database environment and runs as the MyCount
+uses the BMOps database delivery and runs as the MyCount
 service user. The application checks the saved schedule before loading the ML
 runtime. No credentials or user-supplied commands appear in cron.
 

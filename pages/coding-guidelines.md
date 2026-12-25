@@ -150,9 +150,10 @@ The application interface owns:
 - Conversion between application values and persisted representations.
 - Decisions about which operations must succeed together in one transaction.
 
-The database helper owns:
+Database.open reads the BMOps delivery. Never source an environment file,
+create a login or apply DDL at startup. DbMgr owns the following operations.
 
-- MariaDB connection creation, credentials, timeouts, and connection cleanup.
+- MariaDB connection creation, timeouts, and connection cleanup.
 - Cursor creation, use, and cleanup. Cursors never escape this layer.
 - Generic SQL execution and bound values; application queries and any dynamic identifier validation remain in the owning database interface.
 - Transaction execution: begin, commit, rollback, and read-only transactions.
@@ -223,7 +224,9 @@ MyCount uses BMForge as development guidance, with selected skill bundles under
 for MyCount; use the pinned engineering contract and Activity / Interface /
 Entity classification alongside the rules above.
 
-The attached skills are:
+Project, Constants, Localization, UP Docs and Checkpoint govern the
+iteration. The separate BMOps skill owns service requests. Use these
+component skills for the corresponding work.
 
 | Skill | Use |
 | --- | --- |
@@ -231,15 +234,15 @@ The attached skills are:
 | `bmforge-http` | Apply request validation, lifecycle, health-check, and presentation practices to the existing HTTP interfaces. |
 | `bmforge-containerization` | Prepare Podman release images for BMConHub and keep publishing separate from provisioning. |
 | `bmforge-installation` | Plan how the existing installer manages application resources across installs, upgrades, and removal. |
-| `bmforge-credentials` | Manage database credentials separately from image builds and application data. |
-| `bmforge-db-server` | Keep SQL in domain interfaces, use the existing shared manager, and verify transactions and resource ownership. |
+| `bmforge-credentials` | Keep non-database secrets out of images and application data. BMOps delivers database access. |
+| `bmforge-db-server` | Keep SQL in domain interfaces, use the unchanged canonical manager, and verify transactions and resource ownership. |
 | `bmforge-visualization` | Build charts and maps within the existing display interface, safely passing application data to browser libraries. |
 
 Read each skill's `SKILL.md` and relevant bundled references when its workflow
 applies. The [project instructions](https://github.com/NadimGhaznavi/mycount/blob/main/AGENTS.md)
 link to those files. Apply their practices within the requested work, without
 turning existing differences into an unrelated migration. Keep MyCount's
-existing HTTP transports, database manager, dependencies, browser library
+existing HTTP transports, dependencies, browser library
 versions, and release process. A change to those choices requires its own
 explicit scope and approval. Skill installation alone does not establish
 component compliance or justify adding `BMFORGE_COMPONENT` markers.
@@ -247,7 +250,7 @@ component compliance or justify adding `BMFORGE_COMPONENT` markers.
 Before first using a pinned skill in a session, run the local integrity check:
 
 ```sh
-python3 -B .agents/bmforge/verify.py
+python3 -B .agents/bmforge/manage.py verify --project .
 ```
 
 It verifies the bundles and upstream manager against `.agents/bmforge/lock.json`

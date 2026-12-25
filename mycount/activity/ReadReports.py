@@ -8,6 +8,7 @@ from mycount.constants.DReports import DReports
 from mycount.constants.DVisitors import DVisitors
 from mycount.entity.Report import Report
 from mycount.entity.ReportOptions import ReportOptions
+from mycount.interface.Database import Database
 from mycount.interface.DbMgr import DbMgr
 from mycount.interface.MarketingDb import MarketingDb
 from mycount.interface.VisitDb import VisitDb
@@ -18,7 +19,7 @@ from mycount.interface.IsoForestDb import IsoForestDb
 
 class ReadReports:
     def metrics(self, options: ReportOptions, *, all_history: bool = False) -> Report:
-        db = DbMgr()
+        db = Database.open()
         try:
             with db.transaction(read_only=True):
                 visits, isoforest_run = self._visits(db, options)
@@ -47,7 +48,7 @@ class ReadReports:
             db.close()
 
     def visitors(self, options: ReportOptions, filters: dict[str, str]) -> Report:
-        db = DbMgr()
+        db = Database.open()
         try:
             with db.transaction(read_only=True):
                 visits, isoforest_run = self._visits(db, options)
@@ -63,7 +64,7 @@ class ReadReports:
             db.close()
 
     def visitor_map(self, options: ReportOptions, *, all_history: bool = False) -> Report:
-        db = DbMgr()
+        db = Database.open()
         try:
             with db.transaction(read_only=True):
                 visits, isoforest_run = self._visits(db, options)
@@ -89,7 +90,7 @@ class ReadReports:
 
     def marketing(self, options: ReportOptions) -> Report:
         days = options.day_ranges()
-        db = DbMgr()
+        db = Database.open()
         try:
             with db.transaction(read_only=True):
                 posts = MarketingDb(db).posts(start=days[0][1], end=days[-1][2])
@@ -103,7 +104,7 @@ class ReadReports:
             db.close()
 
     def first_visit_at(self) -> datetime | None:
-        db = DbMgr()
+        db = Database.open()
         try:
             return VisitDb(db).first_visit_at()
         finally:

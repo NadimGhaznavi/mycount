@@ -2,14 +2,16 @@
 
 from typing import Final
 
+from mycount.constants.DDbMgr import DDbMgr
+
 
 class DMyCount:
-    VERSION: Final[str] = "3.7.2"
+    VERSION: Final[str] = "4.0.0"
     CMDB_SUBTYPE: Final[str] = "Web Analytics"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
-    CMDB_CODENAME: Final[str] = "Teal"
+    CMDB_CODENAME: Final[str] = "Guppy"
     CMDB_COMPONENTS = (("Marketing Screenshots", "pages/marketing"),)
-    CMDB_DATABASES = (("MyCount", "mycount"),)
+    CMDB_DATABASES = (("MyCount", DDbMgr.DATABASE),)
     CMDB_NETWORK: Final[tuple[tuple[str, str, int], ...]] = (
         ("http", "0.0.0.0", 80),
         ("https", "0.0.0.0", 443),
@@ -18,9 +20,6 @@ class DMyCount:
     )
     BASE_DIR: Final[str] = "/opt/prod/mycount"
     CONFIG_FILE: Final[str] = "conf/mycount.json"
-    DATABASE_ENV: Final[str] = "/etc/mycount/database.env"
-    DATABASE_NAME: Final[str] = "mycount"
-    DATABASE_USER: Final[str] = "mycount"
     SERVICE_USER: Final[str] = "mycount"
     SERVICE_UNIT: Final[str] = "mycount-server.service"
     ORIGINS: Final[tuple[str, ...]] = (

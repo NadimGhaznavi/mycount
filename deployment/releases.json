@@ -13,7 +13,7 @@
       ]
     },
     "deployment/rules.json": {
-      "digest": "8cf0cc612a70ee0d08a757a2faadbc09c64a62830d58c974550801653473679f",
+      "digest": "9b8ad9d1823cd99c821cd2c7c0098da316b50236f6133541f280bc376198d711",
       "targets": [
         "filesystem"
       ]
@@ -99,13 +99,13 @@
       ]
     },
     "mycount/activity/CollectVisit.py": {
-      "digest": "37bd1c3812ba6c2d822f854d6bb7ee663b54c28f036d207d60172a0d9d5a9bcc",
+      "digest": "9f2b6e78ee4fe88ef49dad09d12500d0d1d2a4ca22f762c3d96fbc264d8ae0b5",
       "targets": [
         "listener"
       ]
     },
     "mycount/activity/CountVisits.py": {
-      "digest": "59462e8fe33937f38c1b10953515d11939ca4a99bc0763728fdbfd854aadad2b",
+      "digest": "565c774f4790c70ae69ed705a0f4193a69f6d5188d774cab7c68f5e5248a8699",
       "targets": [
         "listener"
       ]
@@ -117,7 +117,7 @@
       ]
     },
     "mycount/activity/DetectCrawlCampaigns.py": {
-      "digest": "b286c7e27ce181dd2617b56821b85aec148988bc94447b1607d2674a3ffc40cc",
+      "digest": "b07207a1c9c116973dce46ba7b2686d9c5167feaebf1471cab06e02f9baaf9fb",
       "targets": [
         "listener"
       ]
@@ -129,25 +129,25 @@
       ]
     },
     "mycount/activity/MarketingSchema.py": {
-      "digest": "fea1b410c161de3f5e137e87b5040fea6f7afbfbc9c61cc06a08899130484c33",
+      "digest": "1db1138ebbfe0f44b3905ea0ff5db600983f56b77d75458f18bddd3e0d3f3f53",
       "targets": [
         "filesystem"
       ]
     },
     "mycount/activity/ReadIsoForest.py": {
-      "digest": "f9e7b9928a06b276454dd1c62a8ffc8b9759dad41256400689753f33f4712dfc",
+      "digest": "0dc596a0f38080e52f264b7053853dbe8424e558a7bcf5e79e5120fcc87debe4",
       "targets": [
         "report-server"
       ]
     },
     "mycount/activity/ReadReports.py": {
-      "digest": "fd99ecdfc42deed448478047e44e1aeae9ff9f9baa64ea7d15b39337e721799e",
+      "digest": "e93c752c137fdcbf1be7c6b2646b9065edd2d766ae90064f10556140f4c23199",
       "targets": [
         "report-server"
       ]
     },
     "mycount/activity/ReconcileMarketingScreenshots.py": {
-      "digest": "c244508fc9c3f47fb2be0dae68ff40858bbe86ab657b0fe8ef9135cd13ddca0c",
+      "digest": "844b96656065db2acb305dba769bfbfbe027ba072cb4fd7c55d5f1ff52cf2845",
       "targets": [
         "filesystem"
       ]
@@ -171,7 +171,7 @@
       ]
     },
     "mycount/activity/RunIsoForest.py": {
-      "digest": "66e24fd63827fee74deec9f666d93b971a398a3a2bfeff1da6512b2393448257",
+      "digest": "8d2475511b824017b111fac93461456a5ede0a231347e89d686899399e4f59b1",
       "targets": [
         "filesystem"
       ]
@@ -183,7 +183,7 @@
       ]
     },
     "mycount/activity/VisitorSchema.py": {
-      "digest": "2d86c827a61bf7d2a0fa0da0c0954da65312ab3f97ee45a76f7df55554e0552a",
+      "digest": "3638b27772ffad947bd5a2acac1967b949c9965b745063a07f64fe3b15ea2f19",
       "targets": [
         "filesystem"
       ]
@@ -238,7 +238,7 @@
       ]
     },
     "mycount/constants/DDbMgr.py": {
-      "digest": "f4e8b594dcfcdace8119c2edca90aa266dbc47b67ba7246c042d0a5fce2d44d6",
+      "digest": "66daf30d0febd26f4adb56ff826a032c78ca5ac3895c5b54bb32d97da5ae6bda",
       "targets": [
         "filesystem",
         "listener",
@@ -246,7 +246,7 @@
       ]
     },
     "mycount/constants/DDeployment.py": {
-      "digest": "4c7801394a1a15b6b18c556bdfdfc456c1f78f19584460d2db0ac3d5de7ce504",
+      "digest": "8164fc0632bf9eb896a2c5d3b8bd04ab88894aea334a5a21f159986b874fddec",
       "targets": [
         "filesystem"
       ]
@@ -266,14 +266,14 @@
       ]
     },
     "mycount/constants/DMarketing.py": {
-      "digest": "afab63920d431f28ca418c90a20d278ecc237db65eda0dafb6abdac644dc4a53",
+      "digest": "6b961a8cb5161e4b0ccc4a283556d95cb65ec3ba55b1d177165349dfa856b5bf",
       "targets": [
         "filesystem",
         "report-server"
       ]
     },
     "mycount/constants/DMyCount.py": {
-      "digest": "6a0c102046cea5663e36bd1e0dca7f6535a93c39459fc31cc04e13e7d5a867f4",
+      "digest": "83a678a95c76e1c5cb0dc89bf6b9484ce6968c35526f2ad9e081f56a80f7ec02",
       "targets": [
         "filesystem",
         "listener",
@@ -412,7 +412,7 @@
       ]
     },
     "mycount/interface/CollectorHttp.py": {
-      "digest": "537cb40d9929360d3f91eda1fbb5f17e5cfc154a42f350c954f67c59b50b6d8c",
+      "digest": "083483ba00a3d39c3ba27368d183c2b270533539c995d103ef1d8f82d61368b1",
       "targets": [
         "listener"
       ]
@@ -431,22 +431,23 @@
         "filesystem"
       ]
     },
-    "mycount/interface/DatabaseEnvironment.py": {
-      "digest": "8ef713a12e1c220d22830fbf6cd816811ecba6957967565abb80d7ab1e20349b",
-      "targets": [
-        "filesystem"
-      ]
-    },
-    "mycount/interface/DbCommitUncertain.py": {
-      "digest": "cd3d9efaac44d6a546b61f3f15af3f84f9f3830de062e04ae066a38114eb0d17",
+    "mycount/interface/Database.py": {
+      "digest": "9ff45fe38fb886e3b7bbaea0ba3aa717122ad385a9b8de177811f64a370f5f13",
       "targets": [
         "filesystem",
         "listener",
         "report-server"
       ]
     },
+    "mycount/interface/DbCommitUncertain.py": {
+      "digest": "cd3d9efaac44d6a546b61f3f15af3f84f9f3830de062e04ae066a38114eb0d17",
+      "targets": [
+        "filesystem",
+        "report-server"
+      ]
+    },
     "mycount/interface/DbMgr.py": {
-      "digest": "2fe5e8e37a1b5db6d5dedc7171ba8ef2ce62f12616f1b47380d7ebec2c9005f1",
+      "digest": "1ac5cab383148a36df5b75ee9caca702682066d971b2e807cf3cae8930102ebe",
       "targets": [
         "filesystem",
         "listener",
@@ -504,7 +505,7 @@
       ]
     },
     "mycount/interface/MarketingDb.py": {
-      "digest": "ec86524eb839417b08a53c07f2bd5fb2925ea546b8d8d8304e2a6330d70f3d10",
+      "digest": "ff0904cb301f5ff14cf7df7906c94eea55f325b1b085b162032da62d48bc092b",
       "targets": [
         "filesystem",
         "report-server"
@@ -562,6 +563,12 @@
         "listener"
       ]
     },
+    "mycount/interface/SchemaDb.py": {
+      "digest": "bc261546a2ff59567a52ccceaadc2c65f05774b57a9241949e0978c536abefc1",
+      "targets": [
+        "filesystem"
+      ]
+    },
     "mycount/interface/ServiceLogger.py": {
       "digest": "d81f56d3c7c52eab588e9508dd29d96c938e149a34c9a48b27778eabfac47d64",
       "targets": [
@@ -609,7 +616,7 @@
       ]
     },
     "mycount/server/ControlHandler.py": {
-      "digest": "1d57e389b96df61cf9edab3d57121697f3c151c688f4bfcfe80326586cc8dd91",
+      "digest": "ce4c95ad9652d2c6795728880f6bf74ac4d444f49b8dd3d98ce2e1b65774f566",
       "targets": [
         "report-server"
       ]
@@ -646,7 +653,7 @@
       ]
     },
     "mycount/server/__main__.py": {
-      "digest": "19ec3cd2fc925a0e8a13ed2e98a8b09f6f2f7be63fa053d1b2941be7baeaabbc",
+      "digest": "838860881f8e4b5949894b22d65f0c6b50a1ab902d1a7565bf856d98814f9359",
       "targets": [
         "listener"
       ]
@@ -766,7 +773,7 @@
       ]
     },
     "requirements.txt": {
-      "digest": "01dee08ad2bdd3b554c34da0f01ba6820e3f4765141bc49ae64f4f2ed24be50f",
+      "digest": "f5770007d19331290031b72ae786ed4aa5de946e59c74badf0efb69779d6c128",
       "targets": [
         "filesystem",
         "listener",
@@ -786,13 +793,13 @@
       ]
     },
     "scripts/install-services.sh": {
-      "digest": "7f79eb04b358383fdb746a59cce7d90326bacf77243eae9f4059b9d073f8b79b",
+      "digest": "4233b0858dc69281b3f5a034bdc98b47957fcc9ff890266bb8312635c135c2b6",
       "targets": [
         "filesystem"
       ]
     },
     "scripts/install.sh": {
-      "digest": "f1148cda93567bff97e0a22af65171b78934398cd74565ea31bc26e3337bc71b",
+      "digest": "3ea5cedd3df56285e8104a193a280d208c91ca8b13f94b70160cfea1504db444",
       "targets": [
         "filesystem"
       ]
@@ -804,13 +811,13 @@
       ]
     },
     "scripts/restart.sh": {
-      "digest": "89504f11613107aa585cb407aa7d9dec91b6104ee03ec65245dfa4e46b4f5abe",
+      "digest": "a6ba045bfddc4ffeb9a8961b9dc26d3528ca08417e400060c053ed276a11742e",
       "targets": [
         "filesystem"
       ]
     },
     "scripts/services.sh": {
-      "digest": "d870da94548a029865cc071e68c732ce58890560a902c82a1633c6efea47e170",
+      "digest": "dd34af626ee00d90394e9b011190daaba88c37b724a4d86abb56fed6330f7c6f",
       "targets": [
         "filesystem"
       ]
@@ -834,13 +841,13 @@
       ]
     },
     "systemd/mycount-control.service": {
-      "digest": "aec88086e958ef2a502debb3f592bb148c2586d33a50c48e456f4751033efef1",
+      "digest": "17847aece5a512ae694ca972a74b59a81ee6739115007e8147b886fb4704065c",
       "targets": [
         "report-server"
       ]
     },
     "systemd/mycount-isoforest.service": {
-      "digest": "49854a9b66cd391a40e7db29385f06051cf4d4c7699ff3e4e6a63d55f31324af",
+      "digest": "622353a60fae57de1d51f8d1e99a633c2248d84e5849778c54dd48a689a6113f",
       "targets": [
         "filesystem"
       ]
@@ -852,7 +859,7 @@
       ]
     },
     "systemd/mycount-server.service": {
-      "digest": "85f535b5e698b8af942835cee5cdf14ead472c8bbc8eba5d288c88e8a914efbc",
+      "digest": "a4c0ed7b9278b73fbbf2832e75e9377ee690e17e6f29963a18a32f6b142af24c",
       "targets": [
         "listener"
       ]
@@ -1563,6 +1570,14 @@
         "report-server"
       ],
       "version": "3.7.2"
+    },
+    {
+      "targets": [
+        "filesystem",
+        "listener",
+        "report-server"
+      ],
+      "version": "4.0.0"
     }
   ]
 }

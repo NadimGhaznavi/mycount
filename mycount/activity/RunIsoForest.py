@@ -8,7 +8,7 @@ from time import perf_counter
 from mycount.activity.BuildIsoForestFeatures import BuildIsoForestFeatures
 from mycount.interface.IsoForestDb import IsoForestDb
 from mycount.interface.IsoForestSchedule import IsoForestSchedule
-from mycount.interface.DbMgr import DbMgr
+from mycount.interface.Database import Database
 
 
 class RunIsoForest:
@@ -22,7 +22,7 @@ class RunIsoForest:
             requested = self._schedule.requested()
             if scheduled and not requested and not self._schedule.read()["enabled"]:
                 return None
-            db = DbMgr()
+            db = Database.open()
             try:
                 store = IsoForestDb(db)
                 started_at = datetime.now(timezone.utc).replace(tzinfo=None)

@@ -97,7 +97,7 @@ class ConfigurationTests(unittest.TestCase):
             Configuration.install()
         self.assertEqual(self.path.read_text(), '{bad json')
 
-    def test_restart_applies_config_to_caddy_and_services(self):
+    def test_restart_validates_config_and_leaves_gateway_to_bmops(self):
         import subprocess
         from mycount.constants.DControl import DControl
         from mycount.constants.DRouterMappings import DRouterMappings
@@ -107,8 +107,8 @@ class ConfigurationTests(unittest.TestCase):
             self.write({'network': {'report': {'port': 62000}}})
             exec(compile(source, 'restart.sh', 'exec'), {})
             self.assertEqual([call.args[0] for call in run.call_args_list], [
-                ['bash', 'scripts/install-caddy.sh'],
-                ['systemctl', 'restart', DMyCount.SERVICE_UNIT, DControl.SERVICE_UNIT, DRouterMappings.SERVICE_UNIT],
+                ['systemctl', 'disable', '--now', DRouterMappings.SERVICE_UNIT],
+                ['systemctl', 'restart', DMyCount.SERVICE_UNIT, DControl.SERVICE_UNIT],
             ])
             run.reset_mock()
             self.path.write_text('{invalid')
@@ -116,7 +116,7 @@ class ConfigurationTests(unittest.TestCase):
                 exec(compile(source, 'restart.sh', 'exec'), {})
             run.assert_not_called()
             self.write({})
-            run.side_effect = subprocess.CalledProcessError(1, 'caddy')
+            run.side_effect = subprocess.CalledProcessError(1, 'systemctl')
             with self.assertRaises(subprocess.CalledProcessError):
                 exec(compile(source, 'restart.sh', 'exec'), {})
             self.assertEqual(run.call_count, 1)

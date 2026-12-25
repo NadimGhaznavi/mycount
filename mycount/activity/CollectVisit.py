@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from mycount.activity.BrowserMetadata import BrowserMetadata
 from mycount.activity.DetectCrawlCampaigns import DetectCrawlCampaigns
-from mycount.interface.DbMgr import DbMgr
+from mycount.interface.Database import Database
 from mycount.interface.GeoIp import GeoIp
 from mycount.interface.VisitDb import VisitDb
 from mycount.interface.VisitPayload import VisitPayload
@@ -19,7 +19,7 @@ class CollectVisit:
         visit, user_agent = self._payload.resolve(payload, origin)
         visit = self._browser.enrich(visit, user_agent)
         location = GeoIp().locate(address)
-        db = DbMgr()
+        db = Database.open()
         try:
             visit = replace(visit, ip_address=address, country_code=location.country_code,
                             country_name=location.country_name, region_name=location.region_name,

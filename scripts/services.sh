@@ -2,7 +2,7 @@
 # Start or stop MyCount services sequentially.
 set -euo pipefail
 if [[ $# == 1 && $1 == --help ]]; then
-    printf 'Usage: sudo scripts/services.sh {start|stop}\nStart the collector, Control, and enabled router worker in order; stop all three in reverse order.\n'
+    printf 'Usage: sudo scripts/services.sh {start|stop}\nStart collector and Control. Stop the retired router worker before stopping Control and collector.\n'
     exit 0
 fi
 [[ $# == 1 && ( $1 == start || $1 == stop ) ]] || { printf 'Usage: sudo scripts/services.sh {start|stop}\n' >&2; exit 1; }
@@ -18,7 +18,7 @@ from mycount.constants.DRouterMappings import DRouterMappings
 
 action = sys.argv[1]
 units = (DMyCount.SERVICE_UNIT, DControl.SERVICE_UNIT)
-if DRouterMappings.ENABLED or action == 'stop':
+if action == 'stop':
     units += (DRouterMappings.SERVICE_UNIT,)
 if action == 'stop':
     units = tuple(reversed(units))

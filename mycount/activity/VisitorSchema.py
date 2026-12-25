@@ -1,4 +1,4 @@
-"""Explicit visitor schema setup for installation and upgrades."""
+"""Build the disposable integration schema. Deployment DDL is operator-owned."""
 
 from mycount.interface.DbMgr import DbMgr
 from mycount.activity.MarketingSchema import MarketingSchema
@@ -28,14 +28,14 @@ class VisitorSchema:
                 url TEXT NOT NULL,
                 url_hash BINARY(32) GENERATED ALWAYS AS (UNHEX(SHA2(url, 256))) STORED,
                 UNIQUE KEY uq_page_site_url (site, url_hash)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
         self._db.execute(f"""
             CREATE TABLE IF NOT EXISTS page_views (
                 page_view_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 page_id BIGINT UNSIGNED NOT NULL,
                 received_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-                country_code CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NULL,
+                country_code CHAR(2) NULL,
                 region_name VARCHAR(128) NULL,
                 city_name VARCHAR({DMyCount.CITY_NAME_LENGTH}) NULL,
                 browser_family VARCHAR(64) NULL,
@@ -47,7 +47,7 @@ class VisitorSchema:
                 INDEX idx_view_time (received_at, page_view_id),
                 INDEX idx_view_page_time (page_id, received_at),
                 CONSTRAINT fk_view_page FOREIGN KEY (page_id) REFERENCES pages(page_id)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
         self._db.execute("ALTER TABLE page_views DROP COLUMN IF EXISTS region_code")
         # Nullable additions preserve historical rows and support cached older clients.
@@ -69,7 +69,7 @@ class VisitorSchema:
         self._db.execute("""
             ALTER TABLE page_views
                 ADD COLUMN IF NOT EXISTS ip_address VARCHAR(45)
-                    CHARACTER SET ascii COLLATE ascii_bin NULL
+                    NULL
         """)
         self._db.execute(f"""
             ALTER TABLE page_views
@@ -92,22 +92,14 @@ class VisitorSchema:
             CREATE TABLE IF NOT EXISTS page_view_languages (
                 page_view_id BIGINT UNSIGNED NOT NULL,
                 preference_order SMALLINT UNSIGNED NOT NULL,
-                language_tag VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                language_tag VARCHAR(255) NOT NULL,
                 PRIMARY KEY (page_view_id, preference_order),
                 CONSTRAINT ck_language_order CHECK (preference_order > 0),
                 CONSTRAINT fk_language_view FOREIGN KEY (page_view_id)
                     REFERENCES page_views(page_view_id) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
         ClientDetailsMigration(self._db).apply()
         CountryNameMigration(self._db).apply()
         MarketingSchema(self._db).apply()
         IsoForestDb(self._db).apply_schema()
-
-
-if __name__ == "__main__":
-    db = DbMgr()
-    try:
-        VisitorSchema(db).apply()
-    finally:
-        db.close()

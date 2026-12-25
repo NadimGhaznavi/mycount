@@ -101,7 +101,7 @@ class MarketingScreenshotTests(unittest.TestCase):
         post['screenshot_path'] = None
         self.assertNotIn('View Screenshot', ControlPages().marketing(Report(ReportQuery.resolve({}), [], None, posts=[post])).decode())
 
-    @patch('mycount.server.ControlHandler.DbMgr')
+    @patch('mycount.server.ControlHandler.Database.open')
     def test_upload_fetch_invalid_upload_and_failed_save_cleanup(self, factory):
         factory.return_value.query.return_value = []
         with TemporaryDirectory() as directory, patch('mycount.server.ControlHandler.MarketingScreenshots') as screenshots:

@@ -12,7 +12,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from mycount.activity.SaveMarketingPost import SaveMarketingPost
 from mycount.constants.DMyCount import DMyCount
 from mycount.constants.DMarketing import DMarketing
-from mycount.interface.DbMgr import DbMgr
+from mycount.interface.Database import Database
 from mycount.interface.MarketingDb import MarketingDb
 from mycount.interface.MarketingForm import MarketingForm
 from mycount.interface.MarketingScreenshots import MarketingScreenshots
@@ -212,7 +212,7 @@ class ControlHandler(BaseHTTPRequestHandler):
                          "text/html; charset=utf-8")
             return
         try:
-            db = DbMgr()
+            db = Database.open()
             try:
                 SaveMarketingPost(MarketingDb(db), MarketingScreenshots()).save(post, screenshot)
             finally:
