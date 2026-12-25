@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-25 @ 05:05
+
+### Summary
+
+MyCount now serves production from K3s and Galera. Hourly analysis
+needs more time for a bulk database response than an HTTP request does.
+
+### Fixed
+
+- Allow up to 120 seconds for an IsoForest database read, including the
+  acknowledgement of a bulk insert. Keep the five-second read timeout for
+  collection and reports. Check both connection policies and job selection.
+- Record production migration checks and recovery criteria in UC-02.
+
 ## [4.1.0] - 2026-12-25 @ 04:29
 
 ### Summary

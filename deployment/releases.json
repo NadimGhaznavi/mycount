@@ -171,7 +171,7 @@
       ]
     },
     "mycount/activity/RunIsoForest.py": {
-      "digest": "8d2475511b824017b111fac93461456a5ede0a231347e89d686899399e4f59b1",
+      "digest": "ac7baa30bbd22787d0a4d476cff264829dcef34dcd1dc966888cf3ea376fb442",
       "targets": [
         "filesystem"
       ]
@@ -238,7 +238,7 @@
       ]
     },
     "mycount/constants/DDbMgr.py": {
-      "digest": "5227bce4ee7052dab0e5432e2d05a601df4e13046d7bc49d852b8eaef6221afc",
+      "digest": "ef245c9ab975ba0589e8960a975e8d875f680ecfb3fd37e14a476258ca9f4894",
       "targets": [
         "filesystem",
         "listener",
@@ -273,7 +273,7 @@
       ]
     },
     "mycount/constants/DMyCount.py": {
-      "digest": "77977886e8fcaf39ebb4d0f86b5996974f821367b09383a8f35c6f878979dcbe",
+      "digest": "ed2a363167bae8ee4f783a47689da3d41bff498bc185fe8efc2baedc86829c93",
       "targets": [
         "filesystem",
         "listener",
@@ -432,7 +432,7 @@
       ]
     },
     "mycount/interface/Database.py": {
-      "digest": "ad1e0eba1bc38d54f353ae23edf53b627c6b4fd7b453aab711284e1632c1ae6e",
+      "digest": "73213c35e711f0c8c7fa6792795e8c09ba2110ebb0d54cd5e123c3def012dcac",
       "targets": [
         "filesystem",
         "listener",
@@ -1586,6 +1586,14 @@
         "report-server"
       ],
       "version": "4.1.0"
+    },
+    {
+      "targets": [
+        "filesystem",
+        "listener",
+        "report-server"
+      ],
+      "version": "4.1.1"
     }
   ]
 }
