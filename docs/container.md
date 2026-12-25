@@ -35,11 +35,12 @@ Keep a record of the deployed digest and verify workload health after rollout.
 For BMOps dev deployments ask the operator to inspect the enrollment and
 verify delivery and migration state. Retain data and access on removal.
 
-## MyCount collection in dev
+## MyCount roles
 
-Publish only the collector. The test copy uses a disposable Python environment.
-The image listens on loopback port 36666 in a pod with the BMOps terminator.
-Use the [database and route scenario](up/UC-01.md) for prerequisites.
-Only the collector mounts /run/private/db read-only. Mount a writable memory
-volume at /tmp for Gunicorn. Never copy credentials, visitor records, local
-configuration, templates or model data into the image.
+Run the default entry point for collection on loopback port 36666.
+The operator runs the control and scheduled modules from the same digest.
+See [UC-02](up/UC-02.md) for the per-role mounts and acceptance checks.
+Use a read-only filesystem, a writable memory volume at /tmp and Toronto
+time for schedules. Never bake credentials, configuration or application
+data into the image. Check the control templates and model imports with
+`-m deployment.check_image` before delivery. Keep the control service off the public listener.

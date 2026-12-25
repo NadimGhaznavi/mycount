@@ -17,6 +17,7 @@ class DbMgrTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(DDbMgr, "DIRECTORY", str(self.root)))
+        (self.root / "catalog").write_bytes(b"bmdevmycount")
         (self.root / "resource_id").write_bytes(b"b" * 32)
         (self.root / "value").write_bytes(b"a" * 64)
         self.context = ssl.create_default_context()
@@ -97,13 +98,25 @@ class DbMgrTests(unittest.TestCase):
         self.assertIs(raised.exception, error)
         self.assertIn("rollback also failed", error.__notes__[0].lower())
 
+    def test_production_and_foreign_catalogs(self):
+        path = self.root / "catalog"
+        path.write_bytes(b"bmprodmycount")
+        with Database.open():
+            self.assertEqual(self.connect.call_args.kwargs["database"], "bmprodmycount")
+        self.connect.reset_mock()
+        for other in (b"bmprodother", b"mycount", b"bmprodmycount ", b""):
+            path.write_bytes(other)
+            with self.assertRaises(ValueError):
+                Database.open()
+        self.connect.assert_not_called()
+
     def test_close_releases_connection(self):
         self.db.close()
         self.connection.close.assert_called_once()
 
     def test_missing_malformed_or_untrusted_delivery_cannot_fall_back(self):
         self.connect.reset_mock()
-        for name in ("resource_id", "value"):
+        for name in ("resource_id", "value", "catalog"):
             path = self.root / name
             original = path.read_bytes()
             path.write_bytes(original + b"\n")
