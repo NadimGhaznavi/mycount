@@ -635,6 +635,11 @@ class DDeployment:
         ),
         "mycount/server/__main__.py": (
             "mycount/__init__.py",
+            "mycount/activity/RefreshCities.py",
+            "mycount/activity/RunIsoForest.py",
+            "mycount/interface/IsoForestModel.py",
+            "mycount/server/ControlPages.py",
+            "mycount/server/ControlServer.py",
             "mycount/server/MyCountServer.py",
             "mycount/server/__init__.py",
         ),

@@ -23,7 +23,7 @@ PY
 python3 -B - <<'PY'
 from pathlib import Path
 from mycount.constants.DDbMgr import DDbMgr
-if not all((Path(DDbMgr.DIRECTORY) / name).is_file() for name in ("ca.pem", "resource_id", "value")):
+if not all((Path(DDbMgr.DIRECTORY) / name).is_file() for name in ("ca.pem", "resource_id", "value", "catalog")):
     raise SystemExit("BMOps database delivery required before installation.")
 PY
 

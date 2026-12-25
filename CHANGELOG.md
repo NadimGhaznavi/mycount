@@ -9,6 +9,23 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+One image now delivers the collector, private control service and
+scheduled jobs. Production has its own BMOps enrollment and schema.
+
+### Added
+
+- Include the production manifest, seven-table DDL and an isolated schema check.
+- Package the control assets, scheduled jobs and locked runtime wheels.
+
+### Changed
+
+- Require explicit catalog delivery for every role using the database. Reject missing or foreign catalogs before connecting.
+- Refresh deployment dependencies, image checks and the production handoff.
+
+- Record the v4.0.0 image, HTTPS checks, trusted visitor evidence and worker recovery in UC-01.
+
 ## [4.0.0] - 2026-12-25 @ 04:00
 
 ### Summary

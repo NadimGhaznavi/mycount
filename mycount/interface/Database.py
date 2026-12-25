@@ -1,4 +1,4 @@
-"""Open a worker-local connection from BMOps delivery for mycount/dev."""
+"""Open a worker-local connection from BMOps delivery for the enrolled MyCount environment."""
 
 import logging
 from pathlib import Path
@@ -14,11 +14,14 @@ class Database:
     @staticmethod
     def open() -> DbMgr:
         directory = Path(DDbMgr.DIRECTORY)
+        catalog = (directory / "catalog").read_bytes().decode("ascii")
+        if catalog not in (DDbMgr.DEVELOPMENT, DDbMgr.PRODUCTION):
+            raise ValueError("Invalid MyCount catalog.")
         resource = (directory / "resource_id").read_bytes()
         password = (directory / "value").read_bytes()
         if not re.fullmatch(rb"[0-9a-f]{32}", resource) or not re.fullmatch(rb"[0-9a-f]{64}", password):
             raise ValueError("Invalid MyCount database delivery.")
-        return DbMgr(host=DDbMgr.HOST, port=DDbMgr.PORT, database=DDbMgr.DATABASE,
+        return DbMgr(host=DDbMgr.HOST, port=DDbMgr.PORT, database=catalog,
                      user="app" + resource.decode("ascii"), password=password.decode("ascii"),
                      ssl_ca=str(directory / "ca.pem"), connect_timeout=DDbMgr.CONNECT_TIMEOUT,
                      read_timeout=DDbMgr.READ_TIMEOUT, write_timeout=DDbMgr.WRITE_TIMEOUT)
