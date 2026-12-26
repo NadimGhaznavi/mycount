@@ -1,10 +1,12 @@
 ---
-title: Coding Guidelines
-author_profile: true
-layout: single
+title: "Coding guidelines"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-coding-guidelines
+toc: true
+permalink: /pages/coding-guidelines/
 ---
-
-[Documentation index]({% link index.md %})
 
 MyCount should be easy to navigate, understand, and maintain. Each component
 should have a clear responsibility, an obvious home, and a defined interface.
@@ -17,7 +19,7 @@ commit the generated `DDeployment.py`. Maintain project-specific relationships
 in `deployment/rules.json`, not in the generated file. Run the script with
 `--check` before release. Keep `deployment_tools/` free of MyCount-specific
 imports, paths, and service names. See
-[Deployment dependencies]({% link pages/deployment-dependencies.md %}).
+[Deployment dependencies]({{ '/pages/deployment-dependencies/' | relative_url }}).
 
 The code should be as lean as possible. Build for the requirements and behaviour that exist now, not for hypothetical future cases. Prefer the simplest design that cleanly supports the current workflow, make runtime behaviour observable, and let real usage reveal what needs to change next. Do not add abstractions, fallback paths, compatibility layers, configuration knobs, or defensive complexity unless there is a demonstrated requirement for them; when new needs emerge, extend or refactor the system then, using evidence from actual operation rather than speculation about what might someday happen.
 
@@ -230,9 +232,12 @@ component skills for the corresponding work.
 
 | Skill | Use |
 | --- | --- |
+| `bmforge-dl` | Start or resume each task with DevLog and close it with a description when finished. |
+| `bmforge-graphics` | Create static diagrams, illustrations and logos. |
+| `bmforge-github-pages` | Maintain the documentation site and its GitHub Pages workflow. |
 | `bmforge-rca` | Collect production evidence read-only from an authorized host, then reproduce, investigate, and test locally. |
 | `bmforge-http` | Apply request validation, lifecycle, health-check, and presentation practices to the existing HTTP interfaces. |
-| `bmforge-containerization` | Prepare Podman release images for BMConHub and keep publishing separate from provisioning. |
+| `bmforge-containerization` | Prepare Podman images and request publication through BMOps. Keep rollout separate. |
 | `bmforge-installation` | Plan how the existing installer manages application resources across installs, upgrades, and removal. |
 | `bmforge-credentials` | Keep non-database secrets out of images and application data. BMOps delivers database access. |
 | `bmforge-db-server` | Keep SQL in domain interfaces, use the unchanged canonical manager, and verify transactions and resource ownership. |
@@ -266,3 +271,7 @@ upstream source is unavailable. Apply updates only with direct user approval.
 
 Update the CHANGELOG. If there are many low level changes, then include a `### Summary` 
 section below `## [Unreleased]` that includes a short summary of the changes. The summary should outline the problem and solution in one or two sentences. E.g. *"This fixes the Event Log flicker."* or *"Add a new age plot on the existing demographic plot."*.
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

@@ -1,7 +1,11 @@
 ---
-title: IsoForest Traffic Filtering
-layout: single
-author_profile: true
+title: "IsoForest traffic filtering"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-isoforest
+toc: true
+permalink: /pages/isoforest/
 ---
 
 ## Report filters
@@ -159,3 +163,7 @@ The supplied snapshot reproduced 503 report views under IsoForest+, compared
 with 689 under Basic Bots. For the blog on November 6–12, 2026, Toronto time,
 IsoForest+ retained 18 of the 133 views kept by Basic Bots. These are retained
 page-view counts, not verified human counts.
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

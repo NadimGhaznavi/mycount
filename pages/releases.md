@@ -1,10 +1,12 @@
 ---
-title: Release management
-author_profile: true
-layout: single
+title: "Release management"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-releases
+toc: true
+permalink: /pages/releases/
 ---
-
-[Documentation index]({% link index.md %})
 
 Development happens on a feature branch. The maintainer reviews and commits
 changes, then runs `scripts/new-release.sh` to cut a release.
@@ -92,3 +94,7 @@ The release helper tests can be run independently of Git with:
 ```sh
 .venv/bin/python -B -m unittest discover -s tests -p test_release_deployment.py -v
 ```
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

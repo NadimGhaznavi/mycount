@@ -1,7 +1,10 @@
 ---
-title: Deployment Dependency Subsystem
-author_profile: true
-layout: single
+title: "Deployment dependencies"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-deployment-dependencies
+permalink: /pages/deployment-dependencies/
 ---
 
 ## Design
@@ -43,4 +46,8 @@ files. Missing imports/files, cycles, and unreachable artifacts fail generation.
 Dynamic imports/templates require explicit rules; this is static analysis, not
 execution of project code. Sorted output makes regeneration deterministic.
 
-See [Release management]({% link pages/releases.md %}) for operational details.
+See [Release management]({{ '/pages/releases/' | relative_url }}) for operational details.
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

@@ -1,60 +1,34 @@
 ---
-title: MyCount
+title: "MyCount"
 layout: single
-author_profile: true
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-home
+permalink: /
 ---
 
-[![MyCount Map](/pages/images/map-banner.png)]({% link pages/gallery.md %})
+**Where do your readers come from?** MyCount maps visits across your websites and shows how traffic changes after you publish a post.
 
-**MyCount** is a self-hosted analytics application that profiles website traffic across multiple sites within a domain. 
+[Explore the reports]({{ '/pages/gallery/' | relative_url }}){: .btn}
+[Add a site]({{ '/pages/add-new-site/' | relative_url }}){: .btn}
 
-![Pie Chart Examples](/pages/images/pie-chart-data.png)
+[![Green circles on the visitor map show approximate visit locations across several continents.]({{ '/pages/images/map-banner.png' | relative_url }})]({{ '/pages/gallery/' | relative_url }}#map-page)
 
-**MyCount** includes a web interface that provides rich analytics.
+## Understand your traffic
 
-![All Traffic](/pages/images/all-traffic.png)
+- [What MyCount collects]({{ '/pages/collected-data/' | relative_url }}) lists the browser, request and location data behind each visit.
+- [Bot filtering]({{ '/pages/isoforest/' | relative_url }}) explains why the same date range can show different totals.
+- [Architecture]({{ '/pages/architecture/' | relative_url }}) follows a page view from the browser to the database and into a private report.
 
-The application also includes a marketing interface that allows the user to log social media and other posts. The visualization correlates marketing activity logged in the journal with user engagement.
+## Run MyCount
 
-![Marketing Traffc](/pages/images/marketing-metrics-traffic.png)
+[Install MyCount]({{ '/pages/setup/' | relative_url }}) on your own host, then [connect your first site]({{ '/pages/add-new-site/' | relative_url }}). The setup guide covers network settings, service restarts and removal.
 
-**MyCount** leverages [BMDynIP Dynamic DNS](https://bmdynip.osoyalce.com) and [BMGeoIP GeoIP Database](https://bmgeoip.osoyalce.com) services which run on the same network.
+## Work on the project
 
----
+[Development guidelines]({{ '/pages/coding-guidelines/' | relative_url }}) · [Deployment dependencies]({{ '/pages/deployment-dependencies/' | relative_url }}) · [Release management]({{ '/pages/releases/' | relative_url }}) · [Changelog]({{ '/CHANGELOG/' | relative_url }})
 
-## Questions? Comments? Feedback?
+[View or star MyCount on GitHub](https://github.com/NadimGhaznavi/mycount) or [email the author](mailto:{{ site.author.email }}) with questions, bug reports or feature requests.
 
-If you found this project intersting or useful please give the [GitHub repo](https://github.com/NadimGhaznavi/mycount) a star.
-
-Please contact me via email to provide feedback, report bugs, have feature requests, or have any other questions.
-
----
-
-## MyCount Docs
-
-- [Architecture]({% link pages/architecture.md %})
-- [Collected Data]({% link pages/collected-data.md %})
-- [IsoForest Traffic Filtering]({% link pages/isoforest.md %})
-- [Gallery]({% link pages/gallery.md %})
-
-### MyCount DevOps Docs
-
-- [Download, Install, Uninstall]({% link pages/setup.md %})
-- [Adding a New Site]({% link pages/add-new-site.md %})
-- [Deployment Dependency Subsystem]({% link pages/deployment-dependencies.md %})
-- [Coding guidelines]({% link pages/coding-guidelines.md %})
-- [Release management]({% link pages/releases.md %})
-- [MyCount Project Changelog]({% link CHANGELOG.md %})
-
----
-
-## Links
-
-The **MyCount** application uses the services below:
-
-- [BMDynIP Dynamic DNS](https://bmdynip.osoyalce.com)
-- [BMGeoIP GeoIP Database](https://bmgeoip.osoyalce.com)
-
-**MyCount** is part of the [osoyalce.com](https://www.osoyalce.com/) site.
-
-
+MyCount is part of [osoyalce.com](https://www.osoyalce.com/), alongside [BMGeoIP](https://bmgeoip.osoyalce.com) and [BMDynIP](https://bmdynip.osoyalce.com).
