@@ -1,10 +1,16 @@
 ---
-title: Download, 
-layout: single
-author_profile: true
+title: "Install and manage MyCount"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-setup
+toc: true
+permalink: /pages/setup/
 ---
 
-## Download and Install MyCount
+This guide covers the native installation. To connect a website to a running collector, [add a site]({{ '/pages/add-new-site/' | relative_url }}).
+
+## Download and install MyCount
 
 ```sh
 sudo git clone https://github.com/NadimGhaznavi/mycount
@@ -37,7 +43,7 @@ in the checkout before deploying an update.
 The separate `mycount-isoforest.service` job runs only when the minute cron
 check starts it. Its recurring schedule and queued runs are managed from the
 web interface's **IsoForest** page. See
-[IsoForest traffic filtering]({% link pages/isoforest.md %}) for operation and
+[IsoForest traffic filtering]({{ '/pages/isoforest/' | relative_url }}) for operation and
 stored evidence.
 
 ## Network configuration
@@ -85,8 +91,6 @@ Control's `--host` and `--port` arguments still override its configured binding
 for an individual invocation. Database and GeoIP connections retain their
 separate settings because they are outbound dependencies.
 
----
-
 ## Uninstall MyCount
 
 Navigate to the local git repo you created when you downloaded and installed **MyCount**:
@@ -97,3 +101,7 @@ sudo ./scripts/uninstall.sh
 ```
 
 If you deleted the local repo, you can just `git clone` it again.
+
+---
+
+[Documentation index]({{ '/' | relative_url }})

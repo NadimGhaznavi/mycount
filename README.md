@@ -1,6 +1,5 @@
 # MyCount
 
-Visit [mycount.osoyalce.com](https://mycount.osoyalce.com) for project information
-and documentation.
+Self-hosted web analytics for multiple sites.
 
-If you like this project, please give it a star (top right corner)! :)
+[Project website and documentation](https://mycount.osoyalce.com/)
