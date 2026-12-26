@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-25 @ 21:11
+
 ### Summary
 
 The documentation now pairs a guided report gallery with diagrams showing
