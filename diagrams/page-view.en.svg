@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Recording a page view</title>
+  <desc>On a successful HTTPS request, the gateway forwards the browser's page view and visitor address. The collector validates the request and commits the page, view and language preferences together before returning 204 No Content.</desc>
+  <g id="participants" text-anchor="middle">
+    <rect class="external" x="48" y="196" width="270" height="88" rx="22"/>
+    <text x="183" y="251">Browser</text>
+    <rect class="external" x="438" y="196" width="270" height="88" rx="22"/>
+    <text x="573" y="251">Gateway</text>
+    <rect class="internal" x="828" y="196" width="270" height="88" rx="22"/>
+    <text x="963" y="251">Collector</text>
+    <rect class="external" x="1218" y="196" width="270" height="88" rx="22"/>
+    <text x="1353" y="251">MariaDB</text>
+    <path class="divider" d="M183 288V805M573 288V805M963 288V805M1353 288V805"/>
+  </g>
+  <g id="request" text-anchor="middle">
+    <text class="label" x="378" y="336">POST /count</text>
+    <path class="link" d="M186 358H567"/>
+    <text class="label" x="768" y="410">Payload and visitor IP</text>
+    <path class="link" d="M576 432H957"/>
+    <text class="label" x="1158" y="484">Page, view and languages</text>
+    <path class="link" d="M966 506H1347"/>
+  </g>
+  <g id="confirmation" text-anchor="middle">
+    <text class="label" x="1158" y="575">Commit confirmed</text>
+    <path class="return" d="M1350 597H969"/>
+    <text class="label" x="768" y="655">204 No Content</text>
+    <path class="return" d="M960 677H579"/>
+    <text class="label" x="378" y="735">204 No Content</text>
+    <path class="return" d="M570 757H189"/>
+  </g>
+</svg>

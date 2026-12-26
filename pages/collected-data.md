@@ -1,14 +1,17 @@
 ---
-title: What MyCount Collects
-author_profile: true
-layout: single
+title: "What MyCount collects"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-collected-data
+permalink: /pages/collected-data/
 ---
 
-[Documentation index]({% link index.md %})
+The browser sends a page view, the collector checks the request and BMGeoIP supplies location details for public IP addresses. Browser support and location coverage vary. Older visits may lack newer fields.
 
-Static inventory of external data available through the current browser integration, incoming request, and all 14 BMGeoIP fields. Optional values depend on browser support and GeoIP coverage; historical visits may lack newer fields.
+The last three columns show where each value goes and how MyCount uses it. A dash means the field is not stored. Missing optional values are `NULL`. MyCount preserves reported values of zero and false.
 
-Table and Column name the storage destinations. --- means no value is stored. Optional browser details use individual nullable columns in page_views. Missing values are NULL; reported zero and false values are retained. Geographic values returned by BMGeoIP are stored as snapshots in visits.
+## Browser data
 
 | Source | Source Details | Table | Column | Details |
 | --- | --- | --- | --- | --- |
@@ -18,7 +21,7 @@ Table and Column name the storage destinations. --- means no value is stored. Op
 | Browser | innerHeight | `page_views` | `viewport_height` | Viewport height. |
 | Browser | innerWidth | `page_views` | `viewport_width` | Viewport width. |
 | Browser | Intl.DateTimeFormat().resolvedOptions().timeZone | `page_views` | `browser_timezone` | Browser timezone name; distinct from GeoIP timezone. |
-| Browser | location.hash | --- | --- | Page fragment is available in the browser but excluded from the payload. |
+| Browser | location.hash | — | — | Page fragment is available in the browser but excluded from the payload. |
 | Browser | location.origin + location.pathname | `pages` | `url` | Required page origin and path; validated against the configured request origin. |
 | Browser | location.search | `page_views` | `search` | Exact query string, including the leading ?. Empty string means no query; NULL means not supplied by an older client or historical visit. Stored separately from the page URL. |
 | Browser | matchMedia(prefers-color-scheme) | `page_views` | `color_scheme` | Dark, light, or no-preference. |
@@ -47,20 +50,33 @@ Table and Column name the storage destinations. --- means no value is stored. Op
 | Browser | screen.height | `page_views` | `screen_height` | Screen height. |
 | Browser | screen.pixelDepth | `page_views` | `pixel_depth` | Screen pixel depth. |
 | Browser | screen.width | `page_views` | `screen_width` | Screen width. |
-| BMGeoIP | accuracy | --- | --- | Provider accuracy text; not retained or interpreted by MyCount. |
+
+## Request headers and address
+
+| Source | Source Details | Table | Column | Details |
+| --- | --- | --- | --- | --- |
+| Request | Connection or trusted proxy header | `page_views` | `ip_address` | Full IPv4 or IPv6 address used for GeoIP lookup. Historical visits remain NULL; no hash is generated. |
+| Request | Origin header | — | — | Checked against configured sites and the page URL; not stored as a separate field. |
+
+## Location lookup
+
+| Source | Source Details | Table | Column | Details |
+| --- | --- | --- | --- | --- |
+| BMGeoIP | accuracy | — | — | Provider accuracy text; not retained or interpreted by MyCount. |
 | BMGeoIP | city | `page_views` | `city_name` | City name; empty values become NULL. Copied into new visits as a nullable location snapshot; later dataset refreshes do not change historical visits. |
-| BMGeoIP | continent | --- | --- | Returned by BMGeoIP; not retained by MyCount. |
+| BMGeoIP | continent | — | — | Returned by BMGeoIP; not retained by MyCount. |
 | BMGeoIP | country | `page_views` | `country_name` | Full provider country name; empty becomes NULL. Copied into new visits as a location snapshot. Existing records are backfilled from recognized ISO country codes without replacing stored names. |
 | BMGeoIP | country_code | `page_views` | `country_code` | Two-character country code; empty values become NULL. Copied into new visits as a nullable location snapshot; later dataset refreshes do not change historical visits. |
-| BMGeoIP | end_ip | --- | --- | Inclusive provider range end; used to select a match, not retained. |
-| BMGeoIP | ip_version | --- | --- | Provider IP family text; validated, not retained. |
+| BMGeoIP | end_ip | — | — | Inclusive provider range end; used to select a match, not retained. |
+| BMGeoIP | ip_version | — | — | Provider IP family text; validated, not retained. |
 | BMGeoIP | latitude | `page_views` | `latitude` | Approximate GeoIP latitude in degrees (-90 to 90); missing values remain NULL. Copied into new visits when available; historical visits are unchanged. |
 | BMGeoIP | longitude | `page_views` | `longitude` | Approximate GeoIP longitude in degrees (-180 to 180); missing values remain NULL. Copied into new visits when available; historical visits are unchanged. |
-| BMGeoIP | source | --- | --- | Provider source text; not retained by MyCount. |
-| BMGeoIP | start_ip | --- | --- | Inclusive provider range start; used to select a match, not retained. |
+| BMGeoIP | source | — | — | Provider source text; not retained by MyCount. |
+| BMGeoIP | start_ip | — | — | Inclusive provider range start; used to select a match, not retained. |
 | BMGeoIP | state | `page_views` | `region_name` | State/region name; empty values become NULL. Copied into new visits as a nullable location snapshot; later dataset refreshes do not change historical visits. |
 | BMGeoIP | timezone | `page_views` | `timezone` | GeoIP timezone, stored separately from the browser timezone in browser_timezone. Empty values become NULL. Copied into new visits; historical visits are unchanged. |
 | BMGeoIP | zip | `page_views` | `zip` | GeoIP ZIP/postal code, stored as text to preserve leading zeros. Empty values become NULL. Copied into new visits; historical visits are unchanged. |
-| Request | connection / trusted Caddy visitor header | `page_views` | `ip_address` | Full IPv4 or IPv6 address used for GeoIP lookup. Historical visits remain NULL; no hash is generated. |
-| Request | Origin header | --- | --- | Checked against configured sites and the page URL; not stored as a separate field. |
 
+---
+
+[Documentation index]({{ '/' | relative_url }})

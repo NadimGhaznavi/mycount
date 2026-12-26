@@ -24,6 +24,9 @@ Map each route to an application handler on the HTTP server. Delegate domain wor
 
 Exercise a valid request, malformed input and a second valid request. Check the response and important side effects for each.
 
+For HTTPS, use BMOps. From an external client verify the hostname and an application-specific
+response through the intended route. Check private readiness separately.
+
 When using BMCyber, link the approved endpoint pairs and test denied methods, visitor attribution, direct access restrictions and private health checks.
 
 **Evidence** — Not run. Link tests and record the revision and observed results.

@@ -1,13 +1,29 @@
 ---
-title: Changelog
-author_profile: true
-layout: single
+title: "MyCount changelog"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-changelog
 permalink: /CHANGELOG/
 ---
 
-# MyCount Changelog
-
 ## [Unreleased]
+
+### Summary
+
+The documentation now pairs a guided report gallery with diagrams showing
+how MyCount records visits and keeps reports private.
+
+### Added
+
+- Add the DevLog, Graphics and GitHub Pages skills.
+
+### Changed
+
+- Switch the documentation site to Bear & Moose, preserve guide URLs and
+  update the setup instructions for connecting a new site.
+- Update the BMForge manager and 12 existing skills to v0.39.3. Align the
+  container publisher and runbook with the BMOps publication process.
 
 ## [4.1.1] - 2026-12-25 @ 05:05
 
@@ -1043,4 +1059,6 @@ reference-data updates.
 - Document development ownership: the AI assistant handles implementation, tests, and documentation; the project owner owns architecture, all Git operations, and release scripts.
 - Extend `.gitignore` for Jekyll output, caches, and local Bundler dependencies.
 
+---
 
+[Documentation index]({{ '/' | relative_url }})

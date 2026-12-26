@@ -1,96 +1,80 @@
 ---
-title: Gallery
-layout: single
-author_profile: true
+title: "Report gallery"
+lang: en
+locale: en-US
+language_name: English
+translation_key: mycount-gallery
+permalink: /pages/gallery/
 ---
 
-## Table of Contents
-{:.no_toc}
+Start with a spike in daily visits. Use the map to locate it, check which site drew readers and compare the timing with your posts. Select any screenshot for a full-size view.
 
-* TOC
-{:toc}
+[Map](#map-page) · [Metrics](#metrics-page) · [Marketing](#marketing) · [Visitors](#visitor-log) · [Bot filtering](#bot-filtering)
 
----
+## Map page
 
-## Map Page
+Choose a site or leave `*` selected for all sites. Set **From** and **Through**, then choose **Apply filters**. Map and Metrics default to the first recorded visit through today in the report’s time zone. The circles show approximate locations.
 
-Map, Metrics, and Marketing share Report filters for site, date range, and
-bot exclusion. Site defaults to `*` (all sites); choose a recorded site and
-click **Apply filters** to limit traffic visualizations and tables to that site.
-Map and Metrics default to the first recorded visit through today in the report's
-timezone. Select From and Through dates to view a fixed range. All Traffic uses
-the same filters as the other Metrics charts and tables.
-Marketing post annotations remain shared because posts are not assigned to sites.
+[![Visitor map with report filters above a world map and markers at recorded locations.]({{ '/pages/images/map-page.png' | relative_url }})]({{ '/pages/images/map-page.png' | relative_url }})
 
-![Map Page](/pages/images/map-page.png)
+## Metrics page
 
----
+Expand a chart or table to investigate a particular question. The same site, date and bot filters apply across the report.
 
-## Netrics Page
+[![Collapsed panels for traffic, languages, locations and referrers.]({{ '/pages/images/metrics-page-collapsed.png' | relative_url }})]({{ '/pages/images/metrics-page-collapsed.png' | relative_url }})
 
-![Metrics Page](/pages/images/metrics-page-collapsed.png)
+### All traffic
 
----
+Look for days with unusually high counts, then narrow the date range to those days.
 
-## All Traffic
+[![Daily visit counts shown as blue bars.]({{ '/pages/images/all-traffic.png' | relative_url }})]({{ '/pages/images/all-traffic.png' | relative_url }})
 
-![All Traffic](/pages/images/all-traffic.png)
+### Recent visits
 
----
+[![Visit times, countries and page links in reverse chronological order.]({{ '/pages/images/recent-visits.png' | relative_url }})]({{ '/pages/images/recent-visits.png' | relative_url }})
 
-## Recent Visits
+### Visits by site table
 
-![Recent Visits](/pages/images/recent-visits.png)
+[![Site totals with individual pages listed under each site.]({{ '/pages/images/visits-by-site-table.png' | relative_url }})]({{ '/pages/images/visits-by-site-table.png' | relative_url }})
 
----
+### Pie chart data
 
-## Visits by Site Table
-
-![Visits by Site](/pages/images/visits-by-site-table.png)
-
----
-
-## Pie Chart Data
-
-![Pie Chart Data](/pages/images/pie-chart-data.png)
-
----
+[![Three charts compare the distribution of visits by location, language and site.]({{ '/pages/images/pie-chart-data.png' | relative_url }})]({{ '/pages/images/pie-chart-data.png' | relative_url }})
 
 ## Marketing
 
-### Marketing Form
+Record the date, platform and link for a post. Compare its marker with the traffic curve, then open the journal entry for context. Site filters change the traffic shown, but posts stay visible across sites. A peak after a post does not establish what caused it.
 
-![Marketing Form](/pages/images/marketing-form.png)
+### Marketing form
 
-### Marketing Traffic
+[![Post form with fields for the date, link, platform, notes and optional screenshot.]({{ '/pages/images/marketing-form.png' | relative_url }})]({{ '/pages/images/marketing-form.png' | relative_url }})
 
-![Marketing](/pages/images/marketing-metrics-traffic.png)
+### Marketing traffic
 
-### Marketing Log
+[![Post markers overlaid on the traffic curve for the selected period.]({{ '/pages/images/marketing-metrics-traffic.png' | relative_url }})]({{ '/pages/images/marketing-metrics-traffic.png' | relative_url }})
 
-![Marketing Log](/pages/images/marketing-metrics-log.png)
+### Marketing log
 
----
+[![Journal entries with links, notes and an attached screenshot.]({{ '/pages/images/marketing-metrics-log.png' | relative_url }})]({{ '/pages/images/marketing-metrics-log.png' | relative_url }})
 
-## Visitor Log
+## Visitor log
 
-This page shows the complete set of data that the system collects. By design, the UI can be easily extended to provide additional reporting.
+Inspect individual visits and compare them with the [collected fields]({{ '/pages/collected-data/' | relative_url }}).
 
-![Visitor Log](/pages/images/visitor-log.png)
+[![Visitor records with detailed browser, request and location columns.]({{ '/pages/images/visitor-log.png' | relative_url }})]({{ '/pages/images/visitor-log.png' | relative_url }})
 
----
+## Bot filtering
 
-## Bot Filtering
+The screenshot below shows the earlier **Exclude bots** checkbox. Current reports offer **None**, **Basic Bots** and **IsoForest+**. [Compare the three filters]({{ '/pages/isoforest/' | relative_url }}).
 
-![Bot Filter](/pages/images/exclude-bots.png)
+[![Earlier date range controls and Exclude bots checkbox.]({{ '/pages/images/exclude-bots.png' | relative_url }})]({{ '/pages/images/exclude-bots.png' | relative_url }})
 
-With **Exclude bots** enabled, reports also recognize combinations of browser,
+The **Basic Bots** filter recognizes combinations of browser,
 platform, screen, memory, touch, and referrer signals associated with automation.
 These include phone renderers, desktop/iPhone platform mismatches, oversized
 renderer viewports, and Facebook preview profiles. Matching new visits are
 flagged during collection; the report filter also checks historical visits whose
-stored bot flag is false or missing. Recorded visits remain available with bot
-exclusion disabled. These per-visit rules do not use IP addresses or countries.
+stored bot flag is false or missing. Recorded visits remain available with filtering set to **None**. These per-visit rules do not use IP addresses or countries.
 
 Collection also checks each site's recent Windows/Chrome traffic for coordinated
 page sweeps with rotating identities. Within 48 hours, detection requires at least
@@ -106,11 +90,11 @@ It needs enough traffic before recognizing a campaign; unrelated short visits
 with the same behavior can be indistinguishable. Visitors with more than two
 recorded hits, slower navigation pairs, or external referrals are left alone.
 Detected page views receive the stored bot flag and
-remain available with **Exclude bots** disabled. Collection logs the number of
+remain available with filtering set to **None**. Collection logs the number of
 new classifications. A later classification does not remove that flag.
 
 To preview a historical scan, run the following from the application environment
-with its existing `DB_*` variables set:
+with its database credentials supplied by BMOps.
 
 ```sh
 python3 -m mycount.activity.DetectCrawlCampaigns --site kb
@@ -121,4 +105,4 @@ historical scans use rolling 48-hour windows and leave other sites alone.
 
 ---
 
-[Back](/)
+[Documentation index]({{ '/' | relative_url }})

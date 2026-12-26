@@ -9,6 +9,14 @@ Apply these guidelines to new and modified code. Keep changes focused on the
 requested task; existing code that predates the guidelines is not a reason to
 expand the scope into an unrelated refactor.
 
+## Track work
+
+Use [DevLog](.agents/skills/bmforge-dl/SKILL.md) for every new or resumed
+MyCount task, including discussions and reviews. Run `dl start` at the
+repository root before work. Use `/opt/prod/devlog/bin/dl` if `dl` is
+outside PATH. Pause for breaks and run `dl close "description"` when
+finishing without a commit or merge.
+
 ## Current deployment
 
 Start with the [project scenarios](docs/up/README.md) and the pinned
@@ -36,13 +44,17 @@ Read the relevant skill and only the references needed for the task:
 - [HTTP](.agents/skills/bmforge-http/SKILL.md): request boundaries, server
   lifecycle, health checks, and accessible presentation.
 - [Containerization](.agents/skills/bmforge-containerization/SKILL.md) covers
-  Podman image builds and publication to BMConHub.
+  Podman image builds and publication through BMOps.
 - [Installation](.agents/skills/bmforge-installation/SKILL.md) covers resource
   ownership during installation, upgrade, and removal.
 - [Credentials](.agents/skills/bmforge-credentials/SKILL.md) covers provisioning
   and delivery of application credentials outside the image.
 - [Database](.agents/skills/bmforge-db-server/SKILL.md): domain data access,
   transactions, and resource ownership.
+- [Graphics](.agents/skills/bmforge-graphics/SKILL.md) covers static diagrams
+  and artwork.
+- [GitHub Pages](.agents/skills/bmforge-github-pages/SKILL.md) covers the
+  documentation site and its publishing workflow.
 - [Visualization](.agents/skills/bmforge-visualization/SKILL.md): browser charts,
   maps, and safe presentation of data.
 

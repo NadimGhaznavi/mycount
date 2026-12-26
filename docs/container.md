@@ -1,7 +1,14 @@
 # Container troubleshooting
 
-Publish a release on Sally with `scripts/publish-container.sh TAG`. Use
-the exact GitHub tag. Set `BMCONHUB_RECORDER` to the absolute executable
+Request publication through BMOps for the approved GitHub tag and environment.
+If publication stalls or fails, give the operator the event ID. Before requesting
+a separate rollout, confirm that BMOps verified both registry copies and that
+the repository, commit and digest match the release.
+
+## Operator checks on Sally
+
+Only the BMOps operator runs `scripts/publish-container.sh TAG` through the
+approval workflow. Set `BMCONHUB_RECORDER` to the absolute executable
 path of BMConHub's `scripts/record-publication` with its Python environment
 active. Keep the existing publisher certificate, key, CA and writer
 credential in their private stores. Use the default recorder credential
@@ -15,7 +22,8 @@ file unless the site provides a configured recorder command.
 | Tests or build | Check the released test command, pinned inputs and target platform. The test copy is separate from the image context. |
 | Smoke test | Check the image entry point with the configured arguments, no network and a read-only root. |
 | Push | Inspect the release receipt and the registry manifest. Never overwrite an existing tag or invent a lost digest. |
-| Pull or record | Restore access to the registry or catalog and repeat the publication command. A matching receipt skips the build and push. |
+| Pull or record | Restore access to the registry or catalog and resume through BMOps. A matching receipt skips the build and push. |
+| Replication | Reconcile the recorded digest and verify both copies before rollout. |
 
 For a permission error, inspect file owners and modes in the image as
 well as the runtime UID. A normal checkout inside the private workspace

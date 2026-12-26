@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Collection and reporting</title>
+  <desc>A visitor sends page views to the public collector. It looks up public addresses with BMGeoIP and stores visits in MariaDB. The site owner uses private Control reports. IsoForest reads visits and saves scores in the same database.</desc>
+  <g id="participants" text-anchor="middle">
+    <rect class="external" x="48" y="193" width="320" height="162" rx="24"/>
+    <use xlink:href="#code" x="184" y="209" width="48" height="48"/>
+    <text x="208" y="297">Browser</text>
+    <text class="note" x="208" y="333">Tracked site</text>
+    <rect class="external" x="48" y="636" width="320" height="162" rx="24"/>
+    <use xlink:href="#person" x="184" y="652" width="48" height="48"/>
+    <text x="208" y="740">Site owner</text>
+    <text class="note" x="208" y="776">Private network</text>
+  </g>
+  <g id="services" text-anchor="middle">
+    <rect class="internal" x="586" y="193" width="364" height="162" rx="24"/>
+    <use xlink:href="#message" x="744" y="209" width="48" height="48"/>
+    <text x="768" y="297">Collector</text>
+    <text class="note" x="768" y="333">Public API</text>
+    <rect class="internal" x="586" y="636" width="364" height="162" rx="24"/>
+    <use xlink:href="#book" x="744" y="652" width="48" height="48"/>
+    <text x="768" y="740">Control</text>
+    <text class="note" x="768" y="776">Private reports</text>
+    <rect class="internal" x="1168" y="636" width="320" height="162" rx="24"/>
+    <use xlink:href="#agent" x="1304" y="652" width="48" height="48"/>
+    <text x="1328" y="740">IsoForest</text>
+    <text class="note" x="1328" y="776">Scheduled analysis</text>
+  </g>
+  <g id="dependencies" text-anchor="middle">
+    <rect class="external" x="1168" y="193" width="320" height="162" rx="24"/>
+    <use xlink:href="#server" x="1304" y="209" width="48" height="48"/>
+    <text x="1328" y="297">BMGeoIP</text>
+    <text class="note" x="1328" y="333">Location lookup</text>
+    <rect class="external" x="586" y="438" width="364" height="115" rx="24"/>
+    <text x="768" y="488">MariaDB</text>
+    <text class="note" x="768" y="529">Shared Galera cluster</text>
+  </g>
+  <g id="operations">
+    <path class="link" d="M374 274H578"/>
+    <text class="label" x="477" y="251" text-anchor="middle">POST /count</text>
+    <path class="link" d="M956 274H1160"/>
+    <text class="label" x="1059" y="251" text-anchor="middle">Lookup IP</text>
+    <path class="link" d="M768 361V430"/>
+    <text class="label" x="790" y="406">Save visit</text>
+    <path class="link" d="M374 717H578"/>
+    <text class="label" x="477" y="694" text-anchor="middle">View reports</text>
+    <path class="link" d="M768 630V561"/>
+    <text class="label" x="790" y="604">Read visits</text>
+    <path class="link" d="M1328 630V518Q1328 496 1306 496H958"/>
+    <text class="label" x="1146" y="470" text-anchor="middle">Read visits and save scores</text>
+  </g>
+</svg>
