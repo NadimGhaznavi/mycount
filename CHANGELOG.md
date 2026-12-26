@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+MyCount now includes guidance for tracking
+work in DevLog, creating graphics and maintaining the documentation site.
+
+### Added
+
+- Add the DevLog, Graphics and GitHub Pages skills.
+
+### Changed
+
+- Update the BMForge manager and 12 existing skills to v0.39.3. Align the
+  container publisher and runbook with the BMOps publication process.
+
 ## [4.1.1] - 2026-12-25 @ 05:05
 
 ### Summary

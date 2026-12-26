@@ -230,9 +230,12 @@ component skills for the corresponding work.
 
 | Skill | Use |
 | --- | --- |
+| `bmforge-dl` | Start or resume each task with DevLog and close it with a description when finished. |
+| `bmforge-graphics` | Create static diagrams, illustrations and logos. |
+| `bmforge-github-pages` | Maintain the documentation site and its GitHub Pages workflow. |
 | `bmforge-rca` | Collect production evidence read-only from an authorized host, then reproduce, investigate, and test locally. |
 | `bmforge-http` | Apply request validation, lifecycle, health-check, and presentation practices to the existing HTTP interfaces. |
-| `bmforge-containerization` | Prepare Podman release images for BMConHub and keep publishing separate from provisioning. |
+| `bmforge-containerization` | Prepare Podman images and request publication through BMOps. Keep rollout separate. |
 | `bmforge-installation` | Plan how the existing installer manages application resources across installs, upgrades, and removal. |
 | `bmforge-credentials` | Keep non-database secrets out of images and application data. BMOps delivers database access. |
 | `bmforge-db-server` | Keep SQL in domain interfaces, use the unchanged canonical manager, and verify transactions and resource ownership. |
